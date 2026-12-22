@@ -1,4 +1,4 @@
-<!-- agent-hint: Backed by the public names in evidencia/__init__.py, the Source protocol in evidencia/sources.py and the on_event names in evidencia/pipeline.py. Every code block on this page runs as written, in order, in one process; the outputs are from one such run with Jevásio-0.8B-v2 in bf16 on CUDA (knowledge/wiki/audits/kev-rag/evidencia/live-v2/python-blocks.txt). When an exported name or a signature changes, run the blocks again. Keep the custom-backend example in step with the Decision protocol in evidencia/decision.py. -->
+<!-- agent-hint: Backed by the public names in evidencia/__init__.py, the Source protocol in evidencia/sources.py and the on_event names in evidencia/pipeline.py. Every code block on this page runs as written, in order, in one process; the outputs are from one such run with Jevásio-0.8B-v2 in bf16 on CUDA. When an exported name or a signature changes, run the blocks again. Keep the custom-backend example in step with the Decision protocol in evidencia/decision.py. -->
 
 # Python
 

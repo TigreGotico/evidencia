@@ -1,4 +1,4 @@
-<!-- agent-hint: Backed by evidencia/web/index.html, served at GET / by create_app() in evidencia/api.py when config.ui is true. The page reads /v1/status, /v1/sources, /v1/collections and the event stream of POST /v1/answer/stream; when an event or a status field changes, change the page and this description together. Screenshots of every state are in knowledge/wiki/audits/kev-rag/evidencia/ui/. -->
+<!-- agent-hint: Backed by evidencia/web/index.html, served at GET / by create_app() in evidencia/api.py when config.ui is true. The page reads /v1/status, /v1/sources, /v1/collections and the event stream of POST /v1/answer/stream; when an event or a status field changes, change the page and this description together. -->
 
 # Demo page
 

@@ -1,4 +1,4 @@
-<!-- agent-hint: Front page of the repository. Keep it short: what evidencia does, the licence of the default model, install, a quickstart and links. Detail belongs in docs/; when a fact here changes, change the matching docs page too. The sample answers are from the live run in knowledge/wiki/audits/kev-rag/evidencia/live-v2/ (AMALIA Q4_K_M, Jevásio-0.8B-v2 on CPU). -->
+<!-- agent-hint: Front page of the repository. Keep it short: what evidencia does, the licence of the default model, install, a quickstart and links. Detail belongs in docs/; when a fact here changes, change the matching docs page too. The sample answers are from a live run with AMALIA Q4_K_M and Jevásio-0.8B-v2 on CPU. -->
 
 # evidencia
 

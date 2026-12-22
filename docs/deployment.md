@@ -1,4 +1,4 @@
-<!-- agent-hint: Backed by Containerfile, compose.yml and evidencia.example.toml. The podman commands were run with rootless podman; keep the --userns=keep-id note, because without it the container user cannot read a mounted host cache. The AMALIA memory figures were measured on an RTX 3060 6 GB (knowledge/wiki/audits/kev-rag/evidencia/live-v2/). If you change the image's installed extras, update the "What the image holds" list. -->
+<!-- agent-hint: Backed by Containerfile, compose.yml and evidencia.example.toml. The podman commands were run with rootless podman; keep the --userns=keep-id note, because without it the container user cannot read a mounted host cache. The AMALIA memory figures were measured on an RTX 3060 6 GB. If you change the image's installed extras, update the "What the image holds" list. -->
 
 # Deployment
 

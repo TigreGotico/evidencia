@@ -1,4 +1,4 @@
-<!-- agent-hint: The quickstart must work verbatim. If you change a config key, an extra, the CLI flags (evidencia/__main__.py) or the response shape, run these steps again and update the commands and the sample output. The sample responses are from the live run in knowledge/wiki/audits/kev-rag/evidencia/live-v2/: AMALIA Q4_K_M in llama.cpp, Jevásio-0.8B-v2 on CPU, hybrid retrieval. -->
+<!-- agent-hint: The quickstart must work verbatim. If you change a config key, an extra, the CLI flags (evidencia/__main__.py) or the response shape, run these steps again and update the commands and the sample output. The sample responses are from a live run with AMALIA Q4_K_M in llama.cpp, Jevásio-0.8B-v2 on CPU, hybrid retrieval. -->
 
 # Getting started
 

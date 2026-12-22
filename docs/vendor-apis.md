@@ -1,4 +1,4 @@
-<!-- agent-hint: The chat part is served by ovos-persona-server with the ovos-evidencia-chat-plugin handler; the commands and replies were run live (knowledge/wiki/audits/kev-rag/evidencia/round2/persona-server-live/). The search part is vector_store_search in evidencia/api.py, tested with the official openai SDK in test/test_openai_compat.py. Keep the field names exact. -->
+<!-- agent-hint: The chat part is served by ovos-persona-server with the ovos-evidencia-chat-plugin handler; the commands and replies were run live. The search part is vector_store_search in evidencia/api.py, tested with the official openai SDK in test/test_openai_compat.py. Keep the field names exact. -->
 
 # Vendor APIs
 

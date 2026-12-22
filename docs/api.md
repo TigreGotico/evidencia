@@ -1,4 +1,4 @@
-<!-- agent-hint: Backed by create_app() in evidencia/api.py and the as_dict() methods in evidencia/pipeline.py. The JSON examples are from the live run in knowledge/wiki/audits/kev-rag/evidencia/live-v2/ (Jevásio-0.8B-v2 on CPU, hybrid retrieval, AMALIA Q4_K_M). Keep field names exact. Every route must appear in the endpoint table, every stream event in the events table, and every status code that a route can return in the errors table. -->
+<!-- agent-hint: Backed by create_app() in evidencia/api.py and the as_dict() methods in evidencia/pipeline.py. The JSON examples are from a live run (Jevásio-0.8B-v2 on CPU, hybrid retrieval, AMALIA Q4_K_M). Keep field names exact. Every route must appear in the endpoint table, every stream event in the events table, and every status code that a route can return in the errors table. -->
 
 # HTTP API
 
