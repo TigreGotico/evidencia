@@ -1,5 +1,13 @@
 # AGENTS.md
 
+<!-- agent-hint
+covers: the purpose, the repository map, setup, tests and rules
+source: evidencia/, test/, pyproject.toml
+generated: no
+verify: ! grep -oE '^\| `[^|]*' AGENTS.md | grep -oE '`[^`]+`' | tr -d '`' | while read -r f; do test -e "$f" || test -e "evidencia/$f" || echo "$f"; done | grep .
+see: docs/index.md
+-->
+
 evidencia is a retrieval-augmented generation service with three decision gates: select, sufficient and grounded. It gives no answer when a gate fails.
 
 ## Map
@@ -27,7 +35,7 @@ uv pip install --python .venv/bin/python --prerelease=allow -e ".[test]"
 
 ## Rules
 
-- Every fact in `docs/` matches the code. The hidden comment at the top of each page names the code behind it.
-- `test/test_docs_evaluation.py` checks each table cell of `docs/evaluation.md` against `benchmarks/*.json`.
+- Every fact in `docs/` matches the code. The hidden comment below the title of each page names the code behind it, and its `verify` command fails when the page and the code differ.
+- `test/test_docs_evaluation.py` checks the AUROC table, the threshold table and the figure of `docs/evaluation.md` against `benchmarks/*.json`. The `verify` command of that page checks the case counts and the regression rows.
 - Do not edit the files in `evidencia/_vendor/kev/`.
 - Never edit `evidencia/version.py`.

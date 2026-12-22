@@ -1,6 +1,13 @@
-<!-- agent-hint: Backed by evidencia/decision.py (HttpDecision, LocalDecision, REJECTED_STATUS) and DecisionConfig in evidencia/config.py. The licence statements are legal facts: never soften the non-commercial terms of Jevásio. The grounding probabilities in the comparison table come from a measured probe; re-measure before changing them. -->
-
 # Decision models
+
+<!-- agent-hint
+covers: the decision models, their licences, the System One request shape and the two backends
+source: evidencia/decision.py, evidencia/config.py
+generated: no
+verify: python -c 'import re; t=open("docs/decision-models.md", encoding="utf-8").read(); import tomllib; from evidencia.config import Config, DecisionConfig; [Config(**tomllib.loads(b)).decision.build for b in re.findall(r"```toml\n(.*?)```", t, re.S)]; d=DecisionConfig(); assert "https://huggingface.co/" + d.run in t and "\"model\": \"" + d.model in t' && ! grep -oE '`[A-Za-z_][A-Za-z0-9_./{}-]*`' docs/decision-models.md | tr -d '`' | sort -u | grep -vxE 'decision.dtype|evidencia/_vendor/kev/' | while read -r t; do git grep -qwF -e "$t" . ':!*.md' || echo "$t"; done | grep .
+see: evaluation.md
+note: the licence statements are legal facts: never soften the non-commercial terms of Jevásio. The probabilities in the comparison table come from a measured probe: measure again before you change one
+-->
 
 The decision model answers the gate questions. evidencia works with any model that uses the System One request shape, through one of two backends:
 

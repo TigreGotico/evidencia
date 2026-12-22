@@ -1,6 +1,13 @@
-<!-- agent-hint: Describes Evidencia.context() and Evidencia.answer() in evidencia/pipeline.py (_search, _interleave, _novel, the on_event names) and the gate questions in evidencia/locale/pt-PT.json. The round arithmetic, the abstained_at values and the gates values here are tested in test/test_pipeline.py and test/test_sources_pipeline.py; change the tests and this page together. -->
-
 # Gates
+
+<!-- agent-hint
+covers: how the three gates decide, the retrieval rounds, abstentions, stream events and backend failures
+source: evidencia/pipeline.py, evidencia/gates.py, evidencia/locale/pt-PT.json
+generated: no
+verify: python -c 'import re; t=open("docs/gates.md", encoding="utf-8").read(); import json; from evidencia.config import Config; c=Config(); assert "sufficiency thresholds are `%s` by default, and the grounding threshold is `%s`" % (c.select_threshold, c.grounded_threshold) in t; r=[x for x in json.load(open("benchmarks/jevasio-0.8b-v2.json"))["rows"] if x["gate"] == "grounded" and not x["label"]]; w=lambda h: sum(x["p"] >= h for x in r); assert "lets %d of %d wrong answers through, and 0.8 lets %d through" % (w(.5), len(r), w(.8)) in t' && ! grep -oE '`[A-Za-z_][A-Za-z0-9_./{}-]*`' docs/gates.md | tr -d '`' | sort -u | grep -vxE 'decision.key|evidencia/locale/pt-PT.json' | while read -r t; do git grep -qwF -e "$t" . ':!*.md' || echo "$t"; done | grep .
+see: evaluation.md
+note: test/test_pipeline.py and test/test_sources_pipeline.py check the round arithmetic, the `abstained_at` values and the `gates` values: change the tests and this page together
+-->
 
 A gate is one yes/no question to the decision model. The model answers with a probability. The gate passes when the probability is equal to or more than its threshold.
 

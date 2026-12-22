@@ -1,6 +1,12 @@
-<!-- agent-hint: Backed by evidencia/observability.py (request ids, log formats, metric definitions), the observe middleware and the /metrics route in evidencia/api.py, the gate log lines in evidencia/pipeline.py, the decision metrics in evidencia/gates.py, the source metrics in evidencia/sources.py and the embed metrics in evidencia/embeddings.py. Every metric that observability.py defines must appear in the metrics table, with its labels. -->
-
 # Observability
+
+<!-- agent-hint
+covers: request ids, log formats and fields, and the Prometheus metrics
+source: evidencia/observability.py, evidencia/api.py, evidencia/pipeline.py
+generated: no
+verify: python -c 'import re; t=open("docs/observability.md", encoding="utf-8").read(); import prometheus_client as p, evidencia.observability; code={(m.name + ("_total" if m.type == "counter" else ""), m.type) for m in p.REGISTRY.collect() if m.name.startswith("evidencia_")}; assert set(re.findall(r"^\| `(evidencia_\w+)` \| (\w+)", t, re.M)) == code' && ! grep -oE '`[A-Za-z_][A-Za-z0-9_./{}-]*`' docs/observability.md | tr -d '`' | sort -u | grep -vxE 'evidencia_.*' | while read -r t; do git grep -qwF -e "$t" . ':!*.md' || echo "$t"; done | grep .
+see: api.md
+-->
 
 The service gives each request an id, writes log lines as text or as JSON, and serves Prometheus metrics at `GET /metrics`. Use the id to find every log line of one request, also the lines from the threads that search the sources and ask the decision backend.
 

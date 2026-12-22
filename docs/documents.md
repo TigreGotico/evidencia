@@ -1,6 +1,13 @@
-<!-- agent-hint: Backed by evidencia/index.py (chunk, _html, _markdown, _bounded, MAX_PASSAGE_CHARS, Collection, RRF_K), evidencia/store.py, evidencia/embeddings.py, Evidencia._novel in evidencia/pipeline.py, and the ingest routes in evidencia/api.py. The URL-ingest security statements must stay true: no redirects, a byte limit, off by default. HTML text extraction must never fetch or open anything. -->
-
 # Documents
+
+<!-- agent-hint
+covers: formats, passages, persistence, adding documents, hybrid retrieval and near-duplicates
+source: evidencia/index.py, evidencia/store.py, evidencia/embeddings.py, evidencia/pipeline.py, evidencia/api.py
+generated: no
+verify: python -c 'import re; t=open("docs/documents.md", encoding="utf-8").read(); from evidencia import index; assert int(re.search(r"longer than (\d+) characters", t)[1]) == index.MAX_PASSAGE_CHARS' && ! grep -oE '`[A-Za-z_][A-Za-z0-9_./{}-]*`' docs/documents.md | tr -d '`' | sort -u | grep -vxE 'ovos-.*' | while read -r t; do git grep -qwF -e "$t" . ':!*.md' || echo "$t"; done | grep .
+see: gates.md
+note: the statements about URL ingest must stay true: no redirects, a byte limit, off by default. HTML text extraction never fetches or opens anything
+-->
 
 A collection is a named set of documents. evidencia splits each document into passages and indexes the passages with BM25, or with BM25 and embeddings together.
 

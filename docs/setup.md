@@ -1,6 +1,13 @@
-<!-- agent-hint: A step-by-step procedure for a reader who has never used a terminal. Strict STE: one instruction per step, the result of each step stated. Every command must work as written on Linux and macOS. When a command, a path, a preset name or a default changes, run these steps again from the start in a new directory. -->
-
 # Step-by-step setup
+
+<!-- agent-hint
+covers: an install for a reader who does not program, up to Claude Desktop
+source: evidencia/__main__.py, evidencia/config.py, evidencia/web/index.html
+generated: no
+verify: python -c 'import re; t=open("docs/setup.md", encoding="utf-8").read(); import tomllib; from evidencia.config import Config; [Config(**tomllib.loads(b)) for b in re.findall(r"```toml\n(.*?)```", t, re.S)]; x=tomllib.load(open("pyproject.toml", "rb"))["project"]["optional-dependencies"]; assert set(re.search(r"-e \"\.\[(.*?)\]", t)[1].split(",")) <= set(x)' && ! sed -n '/^## 7/,/^## 9/p' docs/setup.md | grep -oE '\*\*[^*]+\*\*' | tr -d '*' | sort -u | while read -r s; do git grep -qF -e "$s" evidencia || echo "$s"; done | grep .
+see: getting-started.md
+note: strict STE: one instruction in each step, with its result. Every command works as written on Linux and macOS. When a command, a path, a preset name or a default changes, run the steps again in an empty directory
+-->
 
 This guide installs evidencia on your computer and connects it to a chat model. Then you ask a first question in the browser. It also connects Claude Desktop to evidencia. You do not need to know how to program. Do the steps in order.
 
@@ -10,7 +17,6 @@ The guide is for Linux and macOS. Each step tells you what you see when it works
 
 - A computer with Linux or macOS, and 15 GB of free disk space.
 - An internet connection. The first start downloads about 5 GB.
-- Access to the evidencia repository on GitHub. Ask the owner of the repository to give you access.
 - One of these, for the chat model that writes the answers:
   - **An API key from Anthropic (Claude).** This is the easiest choice. It costs a small amount per question.
   - **An NVIDIA graphics card** with 6 GB of memory or more. With it, AMALIA runs on your own computer. This choice is free, but it needs more setup.
@@ -48,7 +54,7 @@ git clone https://github.com/TigreGotico/evidencia
 cd evidencia
 ```
 
-If git asks for a user name and a password, give your GitHub user name, and a GitHub access token as the password. On macOS, if a window asks to install the developer tools, click **Install** and then paste the commands again.
+On macOS, if a window asks to install the developer tools, click **Install** and then paste the commands again.
 
 ## 4. Install evidencia
 

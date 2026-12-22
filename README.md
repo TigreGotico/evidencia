@@ -1,6 +1,13 @@
-<!-- agent-hint: Front page of the repository. Keep it short: what evidencia does, the licence of the default model, install, a quickstart and links. Detail belongs in docs/; when a fact here changes, change the matching docs page too. The sample answers are from a live run with AMALIA Q4_K_M and Jevásio-0.8B-v2 on CPU. -->
-
 # evidencia
+
+<!-- agent-hint
+covers: what evidencia does, the licence of the default model, install, a quickstart and links
+source: evidencia/config.py, evidencia/__main__.py, pyproject.toml
+generated: no
+verify: python -c 'import re, os, tomllib; from evidencia.config import Config; t=open("README.md", encoding="utf-8").read(); Config(**tomllib.loads(re.search(r"```toml\n(.*?)```", t, re.S)[1])); x=tomllib.load(open("pyproject.toml","rb"))["project"]["optional-dependencies"]; assert set(re.search(r"-e \"\.\[(.*?)\]", t)[1].split(",")) <= set(x); assert all(os.path.exists(f) for f in re.findall(r"\]\((docs/[^)#]*)", t))' && ! grep -oE '`[A-Za-z_][A-Za-z0-9_./{}-]*`' README.md | tr -d '`' | sort -u | grep -vxE 'evidencia/_vendor/kev/' | while read -r t; do git grep -qwF -e "$t" . ':!*.md' || echo "$t"; done | grep .
+see: docs/index.md
+note: the sample answers are from a live run with AMALIA Q4_K_M and Jevásio-0.8B-v2 on CPU. Detail belongs in docs/
+-->
 
 Decision gates for retrieval-augmented generation: passage selection, evidence sufficiency and answer grounding, with calibrated probabilities.
 
@@ -102,9 +109,9 @@ No GPU? Use Claude or another hosted model instead of AMALIA: refer to [Chat mod
 | [Agents](docs/agents.md) | Connect Claude Desktop, Claude Code or OpenCode through MCP |
 | [Demo page](docs/demo.md) | The web page that shows each gate decide |
 | [HTTP API](docs/api.md) | Every endpoint, with request and response examples |
-| [Vendor APIs](docs/vendor-apis.md) | Chat through the OpenAI, Ollama, Anthropic and Gemini APIs, and the OpenAI vector-store search |
+| [Vendor APIs](docs/vendor-apis.md) | The OpenAI vector store search |
 | [Configuration](docs/configuration.md) | Every setting and environment variable |
-| [Deployment](docs/deployment.md) | Every deployment option, containers, OVOS personas, authentication and health checks |
+| [Deployment](docs/deployment.md) | Every deployment option, containers, authentication and health checks |
 | [Observability](docs/observability.md) | Request ids, text and JSON logs, and the Prometheus metrics |
 | [Python](docs/python.md) | Use evidencia as a library |
 | [Evaluation](docs/evaluation.md) | The pt-PT gate cases and the measurement scripts |

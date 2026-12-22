@@ -1,6 +1,13 @@
-<!-- agent-hint: Backed by Containerfile, compose.yml and evidencia.example.toml. The podman commands were run with rootless podman; keep the --userns=keep-id note, because without it the container user cannot read a mounted host cache. The AMALIA memory figures were measured on an RTX 3060 6 GB. If you change the image's installed extras, update the "What the image holds" list. -->
-
 # Deployment
+
+<!-- agent-hint
+covers: the deployment options, the container image, compose, authentication, health checks and logs
+source: Containerfile, compose.yml, evidencia.example.toml, evidencia/api.py
+generated: no
+verify: ! grep -oE 'EVIDENCIA_[A-Z_]+' docs/deployment.md | sort -u | while read -r t; do git grep -qwF -e "$t" evidencia || echo "$t"; done | grep . && grep -q 'EXPOSE 8080' Containerfile && grep -q 'uid 1000' Containerfile && ! grep -oE '`[A-Za-z_][A-Za-z0-9_./{}-]*`' docs/deployment.md | tr -d '`' | sort -u | grep -vxE 'deploy.resources.reservations.devices|llama-models|host.containers.internal' | while read -r t; do git grep -qwF -e "$t" . ':!*.md' || echo "$t"; done | grep .
+see: configuration.md
+note: the podman commands were run with rootless podman. Keep the `--userns=keep-id` note: without it the container user cannot read a mounted host cache. The AMALIA memory figures were measured on an RTX 3060 6 GB
+-->
 
 evidencia runs as one process. With `data_dir`, it keeps its collections in files. Run one instance for each `data_dir`, because two instances do not see each other's changes.
 
@@ -33,9 +40,7 @@ How clients reach it:
 | A program, with HTTP and JSON | The evidencia HTTP API | [HTTP API](api.md) |
 | A person, in a browser | The demo page at `/` | [Demo page](demo.md) |
 | An agent: Claude Desktop, Claude Code, OpenCode | `evidencia mcp` | [Agents](agents.md) |
-| A client of OpenAI, Ollama, Anthropic, Gemini, Cohere, TGI or Bedrock | ovos-persona-server with the evidencia chat plugin | [Vendor APIs](vendor-apis.md#chat-through-ovos-persona-server) |
 | An OpenAI RAG tool | The OpenAI vector store search of evidencia | [Vendor APIs](vendor-apis.md#vector-store-search) |
-| An OVOS persona or voice assistant | The evidencia plugins | [OVOS personas](#ovos-personas) |
 
 ## Container image
 
@@ -114,20 +119,6 @@ podman run --rm --userns=keep-id -p 127.0.0.1:8080:8080 \
 The model must be in the host cache already. Without `--userns=keep-id`, the model cannot load. Then gate questions fail, and after the first one `/health` reports `degraded`.
 
 Without a configuration file, the image uses the defaults. The default decision backend is `http`, so set `EVIDENCIA_DECISION_BACKEND=local` or mount a configuration file. `host.containers.internal` is the name that Podman gives the host.
-
-## OVOS personas
-
-The `ovos-evidencia-plugin` package gives an OVOS persona three plugins. Each one calls an evidencia service over HTTP, so the persona needs no model of evidencia.
-
-| Plugin | Persona key | Does |
-| --- | --- | --- |
-| `ovos-evidencia-chat-plugin` | `handlers` | Answers with the gated answer. On an abstention it gives no answer, so the persona tries its next handler |
-| `ovos-evidencia-retrieval-plugin` | `handlers` | Returns the evidence passages, with their select probability. On an abstention it returns no passages |
-| `ovos-evidencia-memory-plugin` | `memory_module` | Adds the passages that pass the gates to the context of another chat engine. On an abstention it adds the `no_evidence` note, so the chat engine can say that it does not know. `inject_mode` places the evidence |
-
-The three plugins take the connection and question settings of the chat plugin in [Vendor APIs](vendor-apis.md#chat-through-ovos-persona-server). The chat and retrieval plugins answer only a question in the language of the evidencia service, so the persona must run in that language.
-
-ovos-persona-server serves such a persona to the vendor APIs. An OVOS voice assistant uses it as any other persona.
 
 ## Authentication
 

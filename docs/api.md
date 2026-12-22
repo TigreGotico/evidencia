@@ -1,6 +1,13 @@
-<!-- agent-hint: Backed by create_app() in evidencia/api.py and the as_dict() methods in evidencia/pipeline.py. The JSON examples are from a live run (Jevásio-0.8B-v2 on CPU, hybrid retrieval, AMALIA Q4_K_M). Keep field names exact. Every route must appear in the endpoint table, every stream event in the events table, and every status code that a route can return in the errors table. -->
-
 # HTTP API
+
+<!-- agent-hint
+covers: every endpoint, request field, response field, stream event and status code
+source: evidencia/api.py, evidencia/pipeline.py
+generated: no
+verify: python -c 'import re; t=open("docs/api.md", encoding="utf-8").read(); s=open("evidencia/api.py").read(); code={(m.upper(), p.replace(":path", "")) for m, p in re.findall(r"@app\.(get|post|delete)\(\"([^\"]+)", s)} - {("GET", "/")}; page=set(re.findall(r"^\| `(GET|POST|DELETE) (/[^`]*)`", t, re.M)) - {("GET", "/")}; assert page == code, page ^ code; seen=set(re.findall(r"`(GET|POST) (/[^` ]*)`", t)) - {("GET", "/"), ("GET", "/openapi.json")}; assert seen <= code, seen - code' && ! grep -oE '`[A-Za-z_][A-Za-z0-9_./{}-]*`' docs/api.md | tr -d '`' | sort -u | while read -r t; do git grep -qwF -e "$t" . ':!*.md' || echo "$t"; done | grep .
+see: vendor-apis.md
+note: the JSON examples are from a live run: Jevásio-0.8B-v2 on CPU, hybrid retrieval, AMALIA Q4_K_M
+-->
 
 Start the service with `evidencia serve`. The request and response bodies are JSON, except for file uploads and the event stream. The service also publishes an OpenAPI description at `/docs` and `/openapi.json`.
 
@@ -294,7 +301,7 @@ This call does not apply `fail_open`. When the backend is unavailable, it return
 
 ## Errors
 
-An error body is `{"detail": "<reason>"}`. Errors from the decision backend, the chat model and a URL fetch give a fixed reason. The full cause goes to the service log, because it can name internal hosts or keys.
+An error body is `{"detail": "<reason>", "error": {"message": "<reason>"}}`. OpenAI SDKs read `error.message`. Three kinds of error have only `detail`: a 422 for a body that does not match the schema, where `detail` is a list, a 411 or 413 for the size of the whole request, and a 500. Errors from the decision backend, the chat model and a URL fetch give a fixed reason. The full cause goes to the service log, because it can name internal hosts or keys.
 
 | Status | Cause |
 | --- | --- |

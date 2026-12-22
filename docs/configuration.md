@@ -1,6 +1,12 @@
-<!-- agent-hint: Backed by Config and DecisionConfig in evidencia/config.py, and build_generator() in evidencia/generators.py for the EVIDENCIA_GENERATOR_* variables. Every dataclass field must appear in one of the two tables, with its real default; every EVIDENCIA_* variable that Config.load(), build_generator() or the mcp command reads must appear in the environment table. evidencia.example.toml must stay a valid file for Config.load(). -->
-
 # Configuration
+
+<!-- agent-hint
+covers: every setting with its default, and every environment variable
+source: evidencia/config.py, evidencia/generators.py, evidencia/__main__.py, evidencia.example.toml
+generated: no
+verify: python -c 'import re; t=open("docs/configuration.md", encoding="utf-8").read(); import tomllib, dataclasses, subprocess; from evidencia.config import Config, DecisionConfig; n=lambda v: {None: "none", True: "true", False: "false"}.get(v, str(v)) if not isinstance(v, (dict, list, float, int)) or isinstance(v, bool) else str(v).removesuffix(".0"); a, b=t.split("\n## Decision settings"); rows=lambda x: {k: (v or "none").replace("_", "") for k, v in re.findall(r"^\| `([a-z_]+)` \| (?:`([^`]*)`|none)", x, re.M)}; ok=lambda x, c: all(rows(x).get(f.name, "none") == n(getattr(c, f.name)).replace("_", "") for f in dataclasses.fields(c) if f.name not in ("decision", "user_agent")) and set(rows(x)) <= {f.name for f in dataclasses.fields(c)}; assert ok(a, Config()) and ok(b, DecisionConfig()); Config(**tomllib.loads(re.search(r"```toml\n(.*?)```", t, re.S)[1])); g=subprocess.run(["git", "grep", "-ohE", "EVIDENCIA_[A-Z_]+[A-Z]", "evidencia"], capture_output=True, text=True).stdout.split(); assert set(re.findall(r"^\| `(EVIDENCIA_\w+)`", t, re.M)) == set(g) - {"EVIDENCIA_SESSION", "EVIDENCIA_GENERATOR_"}'
+see: generators.md
+-->
 
 evidencia reads one TOML file, then applies environment variables over it. Give the file with `evidencia serve --config <path>`. Without `--config`, evidencia reads the file that `EVIDENCIA_CONFIG` names. Without a file, every setting has its default.
 

@@ -1,6 +1,13 @@
-<!-- agent-hint: The quickstart must work verbatim. If you change a config key, an extra, the CLI flags (evidencia/__main__.py) or the response shape, run these steps again and update the commands and the sample output. The sample responses are from a live run with AMALIA Q4_K_M in llama.cpp, Jevásio-0.8B-v2 on CPU, hybrid retrieval. -->
-
 # Getting started
+
+<!-- agent-hint
+covers: install, start AMALIA and the service, add a document and ask three questions
+source: evidencia/__main__.py, evidencia/config.py, evidencia/api.py, pyproject.toml
+generated: no
+verify: python -c 'import re; t=open("docs/getting-started.md", encoding="utf-8").read(); import tomllib; from evidencia.config import Config; Config(**tomllib.loads(re.search(r"```toml\n(.*?)```", t, re.S)[1])); x=tomllib.load(open("pyproject.toml", "rb"))["project"]["optional-dependencies"]; assert set(re.findall(r"^\| `(local|hybrid|mcp|generators|test)`", t, re.M)) == set(x)' && ! grep -oE '`[A-Za-z_][A-Za-z0-9_./{}-]*`' docs/getting-started.md | tr -d '`' | sort -u | grep -vxE 'llama-models' | while read -r t; do git grep -qwF -e "$t" . ':!*.md' || echo "$t"; done | grep .
+see: setup.md
+note: the sample responses are from a live run: AMALIA Q4_K_M in llama.cpp, Jevásio-0.8B-v2 on CPU, hybrid retrieval. When a config key, an extra, a CLI flag or the response shape changes, run the steps again
+-->
 
 This page installs evidencia from a checkout, starts it with AMALIA and the default decision model, and asks three questions: one that a document answers, one that it does not, and one for a public source.
 

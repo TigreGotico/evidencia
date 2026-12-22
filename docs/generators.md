@@ -1,6 +1,13 @@
-<!-- agent-hint: Backed by evidencia/generators.py (PRESETS, OpenAICompatible, Claude, build_generator) and GeneratorUnavailable in evidencia/pipeline.py. The preset table must match PRESETS exactly. The 502 messages must match the reasons in Evidencia.generate(). AMALIA facts (licence, sizes) come from the model card of duarteocarmo/AMALIA-9B-0626-DPO-GGUF; the OpenCode free-tier statement was read from a live 403 reply. -->
-
 # Chat models
+
+<!-- agent-hint
+covers: the chat model presets, their settings and keys, AMALIA, plugins and the 502 messages
+source: evidencia/generators.py, evidencia/pipeline.py
+generated: no
+verify: python -c 'import re; t=open("docs/generators.md", encoding="utf-8").read(); from evidencia.generators import PRESETS, Claude; u=lambda x: "`%s`" % x if x else "none"; rows={k: r.split(" | ") for k, r in re.findall(r"^\| `([\w.]+)` \| [^|]+ \| (`http.*?) \|$", t, re.M)}; assert {k: [u(p.api_url or Claude.url), u(p.key_env), u(p.model)] for k, p in PRESETS.items()} == {k: [a, b, m.split(":")[0]] for k, (a, b, m) in rows.items()}; s=open("evidencia/pipeline.py").read() + open("evidencia/generators.py").read(); assert all(m.split("HTTP <")[0].strip() in s for m in re.findall(r"^\| `((?:cannot|the chat|generator un)[^`]*)`", t, re.M))'
+see: decision-models.md
+note: the AMALIA licence and sizes come from the model card of duarteocarmo/AMALIA-9B-0626-DPO-GGUF; the OpenCode free-tier statement comes from a live 403 reply
+-->
 
 The chat model writes the answer from the evidence that the gates kept. The grounded gate then checks that answer. The chat model never sees passages that the select gate dropped.
 

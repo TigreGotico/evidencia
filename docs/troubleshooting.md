@@ -1,6 +1,13 @@
-<!-- agent-hint: Each row quotes an exact message from the code: Config validation in evidencia/config.py, build_generator in evidencia/generators.py, the reasons in Evidencia.generate(), the HTTPException details in evidencia/api.py, and the ServiceError messages in evidencia/mcp_server.py. When a message changes, change its row. Strict STE: each fix is an instruction. -->
-
 # Troubleshooting
+
+<!-- agent-hint
+covers: each error message and symptom, with its fix
+source: evidencia/config.py, evidencia/generators.py, evidencia/pipeline.py, evidencia/api.py, evidencia/mcp_server.py
+generated: no
+verify: python -c 'import re; t=open("docs/troubleshooting.md", encoding="utf-8").read(); import glob; s="".join(open(f, encoding="utf-8").read() for f in glob.glob("evidencia/*.py")); m=re.findall(r"^\| `((?:unknown|cannot reach|the chat|cannot connect|decision b|sources not|name a|no coll)[^`]*)`", t, re.M); assert len(m) >= 10; bad=[x for x in m if re.split(r" [\[.]| for .amalia| .x.$| at \.", x)[0] not in s]; assert not bad, bad'
+see: configuration.md
+note: strict STE: each fix is an instruction
+-->
 
 Find the message that you see, then do the fix.
 

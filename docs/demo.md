@@ -1,6 +1,12 @@
-<!-- agent-hint: Backed by evidencia/web/index.html, served at GET / by create_app() in evidencia/api.py when config.ui is true. The page reads /v1/status, /v1/sources, /v1/collections and the event stream of POST /v1/answer/stream; when an event or a status field changes, change the page and this description together. -->
-
 # Demo page
+
+<!-- agent-hint
+covers: the web page at /, its panels and labels
+source: evidencia/web/index.html, evidencia/api.py
+generated: no
+verify: grep -oE '\*\*[^*]+\*\*|"[A-Z][^"]*"' docs/demo.md | tr -d '*"' | sed 's/\.$//' | sort -u | while read -r s; do grep -qiF "$s" evidencia/web/index.html || { echo "$s"; exit 1; }; done && ! grep -oE '`[A-Za-z_][A-Za-z0-9_./{}-]*`' docs/demo.md | tr -d '`' | sort -u | while read -r t; do git grep -qwF -e "$t" . ':!*.md' || echo "$t"; done | grep .
+see: api.md
+-->
 
 The service has a web page that shows each gate decide, live. Open it in a browser at the address of the service:
 

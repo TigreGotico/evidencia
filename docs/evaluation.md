@@ -1,6 +1,13 @@
-<!-- agent-hint: Backed by eval/gates_pt.json, scripts/gate_eval.py and scripts/parity.py. The result tables are outputs of gate_eval.py on that case file; re-run the script and replace the tables together when the cases, the gate questions or a model change. Never edit a number by hand. -->
-
 # Evaluation
+
+<!-- agent-hint
+covers: the gate cases, the measured gate scores, the threshold choice and the backend parity script
+source: eval/gates_pt.json, eval/regressions_pt.json, benchmarks/*.json, scripts/gate_eval.py, scripts/regressions.py, scripts/parity.py
+generated: the tables and the figure come from the result files
+verify: python -m pytest -q test/test_docs_evaluation.py && python -c 'import re; t=open("docs/evaluation.md", encoding="utf-8").read(); import json, collections; from evidencia.config import Config; c=collections.Counter(r["gate"] for r in json.load(open("benchmarks/jevasio-0.8b-v2.json"))["rows"]); assert {g.lower(): int(n) for g, n in re.findall(r"^\| (Select|Sufficient|Grounded) \| (\d+)", t, re.M)} == c; rows=re.findall(r"^\| \"([^\"]+)\" with .*? \| (\w+) \| ([\d.]+) \| (Passes|Stopped) at (\d\.\d+)", t, re.M); assert [(q, g) for q, g, *_ in rows] == [(r["question"], r["gate"]) for r in json.load(open("eval/regressions_pt.json"))["rows"]]; assert all(float(h) == getattr(Config(), g + "_threshold") and (float(p) >= float(h)) == (w == "Passes") for _, g, p, w, h in rows)'
+see: gates.md
+note: when the cases, the gate questions or a model change, run gate_eval.py again and replace the tables together. Never edit a number by hand
+-->
 
 The gate thresholds decide how often evidencia answers and how often it is wrong. Measure them on questions like the ones that your users ask. This page describes the case file and the two scripts in the repository.
 

@@ -1,6 +1,13 @@
-<!-- agent-hint: Backed by the public names in evidencia/__init__.py, the Source protocol in evidencia/sources.py and the on_event names in evidencia/pipeline.py. Every code block on this page runs as written, in order, in one process; the outputs are from one such run with Jevásio-0.8B-v2 in bf16 on CUDA. When an exported name or a signature changes, run the blocks again. Keep the custom-backend example in step with the Decision protocol in evidencia/decision.py. -->
-
 # Python
+
+<!-- agent-hint
+covers: the `Evidencia` class as a library: gated context, answers, custom sources and custom backends
+source: evidencia/__init__.py, evidencia/pipeline.py, evidencia/sources.py, evidencia/decision.py
+generated: no
+verify: python -c 'import re; t=open("docs/python.md", encoding="utf-8").read(); import io, sys, evidencia.decision as d; b=re.findall(r"```python\n(.*?)```(?:\n\n```text\n(.*?)```)?", t, re.S); ns={}; exec("from evidencia import *", ns); sys.stdout=io.StringIO(); [exec(c, ns) for c, _ in b if "class AlwaysYes" in c]; d.LocalDecision=lambda *a, **k: ns["AlwaysYes"](); runs=[x for x in b if "class " in x[0]]; f=sys.stdout=io.StringIO(); [exec(c, ns) for c, _ in runs]; sys.stdout=sys.__stdout__; assert len(runs) == 3 and f.getvalue() == "".join(o for _, o in runs), f.getvalue()' && ! grep -oE '`[A-Za-z_][A-Za-z0-9_./{}-]*`' docs/python.md | tr -d '`' | sort -u | while read -r t; do git grep -qwF -e "$t" . ':!*.md' || echo "$t"; done | grep .
+see: api.md
+note: the outputs are from one run of every block, in order, with Jevásio-0.8B-v2 in bf16 on CUDA
+-->
 
 The HTTP service is a thin layer over the `Evidencia` class. You can use the class directly in your own program.
 
@@ -143,21 +150,31 @@ Raise `SourceUnavailable`, from `evidencia.sources`, when the source cannot answ
 
 ## A custom decision backend
 
-A backend is any object with `ask(state, questions)` and `describe()`:
+A backend is any object with `ask(state, questions)`, `ask_many(items)` and `describe()`:
 
 ```python
 class AlwaysYes:
     def ask(self, state, questions):
         return {name: {"type": "noul", "noul": 1.0} for name in questions}
 
+    def ask_many(self, items):
+        return [self.ask(state, questions) for state, questions in items]
+
     def describe(self):
         return {"backend": "always-yes", "reachable": True}
 
 
 engine = Evidencia(Config(generator=None), decision=AlwaysYes())
+engine.add_document("docs", "Lisboa é a capital de Portugal.", "lisboa.txt")
+ctx = engine.context("Qual é a capital de Portugal?", "docs")
+print(ctx.abstain, ctx.sufficient.p)
 ```
 
-`ask()` returns one answer per question, in the System One answer shape.
+```text
+False 1.0
+```
+
+`ask()` returns one answer per question, in the System One answer shape. The select gate calls `ask_many()` with a list of `(state, questions)` pairs. It returns the answers of each pair, in order, with a `DecisionRejected` in the place of a pair that the backend refuses.
 
 Raise `DecisionUnavailable` when the backend cannot answer. Raise `DecisionRejected` when it refuses the content of the request. Refer to [Gates](gates.md) for what each one causes.
 

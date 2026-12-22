@@ -1,6 +1,13 @@
-<!-- agent-hint: Front page of the evidencia docs. Keep the page list in the same order as the footers of the other pages. Every fact in these docs must match the code in evidencia/ — config defaults in evidencia/config.py, routes in evidencia/api.py, gate logic in evidencia/pipeline.py, sources in evidencia/sources.py, chat presets in evidencia/generators.py, MCP tools in evidencia/mcp_server.py. -->
-
 # evidencia
+
+<!-- agent-hint
+covers: what evidencia is, the gate loop and the page list
+source: evidencia/pipeline.py, evidencia/config.py
+generated: no
+verify: diff <(ls docs/*.md | xargs -n1 basename | grep -v '^index.md$' | sort) <(grep -oE '^\| \[[^]]*\]\([a-z-]*\.md\)' docs/index.md | sed 's/.*(\(.*\))/\1/' | sort) && python -c 'import re; t=open("docs/index.md", encoding="utf-8").read(); from evidencia.config import Config, DecisionConfig; from evidencia.sources import CATALOG; assert DecisionConfig().run.split("/")[1] == re.findall(r"The default decision model is (\S+)\. Its", t)[-1].lower().replace("á", "a"); assert Config().generator == re.findall(r"The default chat model is (\w+)", t)[-1].lower(); assert len(CATALOG) == 21 and "twenty-one public" in t'
+see: ../README.md
+note: keep the page list in the same order as the footers
+-->
 
 evidencia answers questions from your documents and from public Portuguese sources, only when a decision model says that the evidence supports the answer. It is a Python package, an HTTP service, a demo page and an MCP server. It is an in-house research service for European Portuguese (pt-PT).
 
@@ -45,9 +52,9 @@ Read the pages in this order. Each page links to the next one at its end.
 | [Agents](agents.md) | Connect Claude Desktop, Claude Code or OpenCode through MCP |
 | [Demo page](demo.md) | The web page that shows each gate decide |
 | [HTTP API](api.md) | Every endpoint, with request and response examples |
-| [Vendor APIs](vendor-apis.md) | OpenAI, Ollama, Anthropic, Gemini and other clients, through ovos-persona-server, and the OpenAI vector store search |
+| [Vendor APIs](vendor-apis.md) | The OpenAI vector store search |
 | [Configuration](configuration.md) | Every setting and environment variable |
-| [Deployment](deployment.md) | Every deployment option, containers, OVOS personas, authentication and health checks |
+| [Deployment](deployment.md) | Every deployment option, containers, authentication and health checks |
 | [Observability](observability.md) | Request ids, text and JSON logs, and the Prometheus metrics |
 | [Python](python.md) | Use evidencia as a library |
 | [Evaluation](evaluation.md) | The pt-PT gate cases and the measurement scripts |

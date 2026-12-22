@@ -1,6 +1,13 @@
-<!-- agent-hint: Backed by evidencia/mcp_server.py (build_server, Service, INSTRUCTIONS) and the mcp command in evidencia/__main__.py. The tool list must match the @server.tool functions; test/test_mcp.py runs them over real stdio. The `claude mcp add` syntax was read from `claude mcp add --help`; the opencode format from opencode.ai/docs/mcp-servers. -->
-
 # Agents
+
+<!-- agent-hint
+covers: how to connect an AI agent through MCP or HTTP, and the tools that it gets
+source: evidencia/mcp_server.py, evidencia/__main__.py
+generated: no
+verify: python -c 'import re; t=open("docs/agents.md", encoding="utf-8").read(); s=open("evidencia/mcp_server.py").read(); assert set(re.findall(r"^\| `(\w+)` \| ", t, re.M)) == set(re.findall(r"@server\.tool\(\)\s+def (\w+)", s))' && ! grep -oE '`[A-Za-z_][A-Za-z0-9_./{}-]*`' docs/agents.md | tr -d '`' | sort -u | grep -vxE 'claude_desktop_config.json|mcpServers|opencode.json' | while read -r t; do git grep -qwF -e "$t" . ':!*.md' || echo "$t"; done | grep .
+see: api.md
+note: `claude mcp add` follows `claude mcp add --help`; the opencode format follows opencode.ai/docs/mcp-servers
+-->
 
 An AI agent, such as Claude Desktop, Claude Code or OpenCode, can use evidencia as a tool. The agent then answers from your documents and from the public sources, with the gates checked, and it can refuse when the evidence is not there.
 

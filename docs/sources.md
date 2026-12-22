@@ -1,6 +1,13 @@
-<!-- agent-hint: Backed by evidencia/sources.py (CATALOG, RemoteSource, MediaWiki, Wikidata, DicionarioAberto, ArquivoPt, GovPt, GeoApiPt, Ipma, DadosGov, Vies, Gleif, DnsPt, Dgeg, CarrisMetropolitana, Rss, RtpNoticias, Ckan, CascaisDados, AguedaDados, PortoDados, Opendatasoft, SnsTransparencia, Iefp, tails, valid_nif, build_sources and its CloudflareSession from unblock_requests) and Evidencia.targets/_search in evidencia/pipeline.py. Licence and terms statements were read from each service; never soften the Arquivo.pt non-commercial terms. gov.pt, geoapi.pt, ipma, dados.gov.pt, vies, dns.pt, dgeg, carris-metropolitana, rtp-noticias, the four municipal and SNS catalogues and iefp have commercial = False because no reuse licence for them was read, not because a licence forbids it; keep that wording. The GLEIF CC0 statement is from https://www.gleif.org/en/meta/lei-data-terms-of-use. The gov.pt search is the portal's own front-end endpoint with no published contract. The IEFP search is the job search page of iefponline.iefp.pt, read as HTML in ISO-8859-1; it has no published contract either. The source table must match CATALOG. -->
-
 # Public sources
+
+<!-- agent-hint
+covers: the public sources, their licences, and how evidencia searches them
+source: evidencia/sources.py, evidencia/pipeline.py
+generated: no
+verify: python -c 'import re; t=open("docs/sources.md", encoding="utf-8").read(); from evidencia.sources import CATALOG; assert set(re.findall(r"^\| `([\w.-]+)` \| \[", t, re.M)) == set(CATALOG); assert len(CATALOG) == 21 and "twenty-one public" in t' && ! grep -oE '`[A-Za-z_][A-Za-z0-9_./{}-]*`' docs/sources.md | tr -d '`' | sort -u | grep -vxE 'desemprego|loja.empresa.com.pt|PT500697256' | while read -r t; do git grep -qwF -e "$t" . ':!*.md' || echo "$t"; done | grep .
+see: gates.md
+note: Licence and terms statements were read from each service; never soften the Arquivo.pt non-commercial terms. gov.pt, geoapi.pt, ipma, dados.gov.pt, vies, dns.pt, dgeg, carris-metropolitana, rtp-noticias, the four municipal and SNS catalogues and iefp have commercial = False because no reuse licence for them was read, not because a licence forbids it; keep that wording. The GLEIF CC0 statement is from https://www.gleif.org/en/meta/lei-data-terms-of-use. The gov.pt search is the portal's own front-end endpoint with no published contract. The IEFP search is the job search page of iefponline.iefp.pt, read as HTML in ISO-8859-1; it has no published contract either.
+-->
 
 evidencia can search twenty-one public services at question time, next to your own collections or instead of them. Six are open knowledge bases. Fifteen give data about Portuguese public services, places, companies, domains, weather, the sea, earthquakes, fuel prices, buses, job offers, news and open datasets. Their passages go through the same gates as your documents. Each passage keeps a link to the page that it came from.
 
