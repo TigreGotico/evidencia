@@ -1,3 +1,5 @@
+import sys
+
 import pytest
 import requests
 
@@ -77,6 +79,17 @@ def pdf(text: str) -> bytes:
 def test_the_text_of_a_pdf_is_read():
     text = "Lisbon is the capital of Portugal. It lies on the river Tagus, near the sea."
     assert chunk(pdf(text), "pdf") == [text]
+
+
+def test_a_pdf_is_read_without_textract(monkeypatch):
+    # textract-py3 requires extract-msg, which is GPL
+    monkeypatch.setitem(sys.modules, "textract", None)
+    text = "Lisbon is the capital of Portugal. It lies on the river Tagus, near the sea."
+    assert chunk(pdf(text), "pdf") == [text]
+
+
+def test_a_pdf_paragraph_of_few_long_words_is_left_out():
+    assert chunk(pdf("Page 12 of the big red map"), "pdf") == []
 
 
 def test_malformed_pdf_is_a_value_error():

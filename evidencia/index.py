@@ -2,9 +2,8 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import logging
-import os
-import tempfile
 import threading
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
@@ -13,12 +12,14 @@ from typing import Callable, Iterable, Iterator, Sequence
 
 from ovos_bm25_solver import BM25CorpusSolver
 from ovos_document_chunkers import RegexParagraphSplitter
-from ovos_document_chunkers.files import PDFParagraphSplitter
+from pdfminer.high_level import extract_text
 
 LOG = logging.getLogger("evidencia")
 FORMATS = ("text", "markdown", "html", "pdf")
 # a passage longer than this is split at word boundaries, so one paragraph cannot overflow the decision model
 MAX_PASSAGE_CHARS = 1500
+# a PDF block with fewer words of four or more letters is a page number, a running header or similar
+MIN_PDF_WORDS = 5
 # reciprocal-rank-fusion constant: a passage ranked r by one retriever adds 1 / (RRF_K + r) to its score
 RRF_K = 60
 
@@ -112,6 +113,12 @@ def _markdown(text: str) -> Iterable[str]:
             yield f"{heading}\n{body}" if heading else body
 
 
+def _pdf(data: bytes) -> Iterable[str]:
+    """Paragraphs of a PDF, without the blocks of fewer than MIN_PDF_WORDS long words."""
+    blocks = extract_text(io.BytesIO(data)).split("\n\n")
+    return [b.strip() for b in blocks if sum(len(w) > 3 for w in b.split()) >= MIN_PDF_WORDS]
+
+
 def chunk(content: str | bytes, fmt: str) -> list[str]:
     """Split one document into paragraphs. ``content`` is the document itself, never a path or URL."""
     if fmt not in FORMATS:
@@ -119,14 +126,10 @@ def chunk(content: str | bytes, fmt: str) -> list[str]:
     if fmt == "pdf":
         if not isinstance(content, bytes):
             raise ValueError("pdf content must be bytes")
-        with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
-            f.write(content)
         try:
-            chunks: Iterable[str] = list(PDFParagraphSplitter().chunk(f.name))
+            chunks: Iterable[str] = _pdf(content)
         except Exception as e:
             raise ValueError(f"could not read the pdf: {type(e).__name__}") from e
-        finally:
-            os.unlink(f.name)
     else:
         text = content.decode("utf-8") if isinstance(content, bytes) else content
         if fmt == "markdown":
