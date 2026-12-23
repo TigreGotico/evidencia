@@ -4,8 +4,9 @@ import pytest
 import requests
 from urllib.parse import quote, quote_plus
 
-from evidencia.sources import (CarrisMetropolitana, CascaisDados, DadosGov, Iefp, PortoDados, RtpNoticias, SnsTransparencia, Dgeg, DnsPt, GeoApiPt, Gleif, GovPt, Ipma, SourceUnavailable, Vies, number,
-                               plain, tails, valid_nif)
+from evidencia.sources import (CarrisMetropolitana, CascaisDados, DadosGov, Iefp, PortoDados, RtpNoticias, SnsTransparencia, Dgeg, DnsPt, GeoApiPt, Gleif, GovPt, Ipma, SourceUnavailable, Vies, tails,
+                               valid_nif)
+from evidencia.sources.text import number, plain
 from test_sources import STOPWORDS, FakeHttp, FakeResponse
 
 SERVICES = {
@@ -486,13 +487,13 @@ def test_a_nine_digit_number_is_a_nif_only_when_the_question_says_so():
 
 def test_ipma_says_hoje_for_the_day_in_lisbon_not_on_the_server_clock(monkeypatch):
     from datetime import datetime, timezone
-    import evidencia.sources
+    import evidencia.sources.ipma
 
     class LateUtc(datetime):
         @classmethod
         def now(cls, tz=None):
             return datetime(2026, 10, 21, 23, 30, tzinfo=timezone.utc).astimezone(tz)
-    monkeypatch.setattr(evidencia.sources, "datetime", LateUtc, raising=False)
+    monkeypatch.setattr(evidencia.sources.ipma, "datetime", LateUtc, raising=False)
     assert Ipma.today() == date(2026, 10, 22)
 
 
@@ -1029,7 +1030,7 @@ def test_carris_reads_a_line_before_a_range_of_years():
 @pytest.fixture
 def clock(monkeypatch):
     now = [1000.0]
-    monkeypatch.setattr("evidencia.sources.time.monotonic", lambda: now[0])
+    monkeypatch.setattr("evidencia.sources.base.time.monotonic", lambda: now[0])
     return now
 
 
@@ -1052,7 +1053,7 @@ def test_carris_reads_its_line_list_again_after_a_day(clock):
 
 
 def test_a_failed_refresh_keeps_the_old_list_and_tries_again_after_a_pause(clock):
-    from evidencia.sources import BREAKER_PAUSE
+    from evidencia.sources.breaker import BREAKER_PAUSE
     down = [False]
     def route(url, params):
         if down[0] and url.endswith("/v2/lines"):
@@ -1110,7 +1111,7 @@ def test_a_feed_that_cannot_be_read_fails_the_source_and_shows_in_its_health(clo
 
 
 def test_a_kept_list_shows_its_failed_refresh_in_the_health_and_logs_its_real_age(clock, caplog):
-    from evidencia.sources import BREAKER_PAUSE
+    from evidencia.sources.breaker import BREAKER_PAUSE
     down = [False]
     source = CarrisMetropolitana(FakeHttp(lambda url, params: requests.ConnectionError("down")
                                           if down[0] and url.endswith("/v2/lines") else cm_route(url, params)), STOPWORDS)

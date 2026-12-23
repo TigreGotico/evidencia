@@ -1,4 +1,4 @@
-<!-- agent-hint: Backed by evidencia/observability.py (request ids, log formats, metric definitions), the observe middleware and the /metrics route in evidencia/api.py, the gate log lines in evidencia/pipeline.py, the decision metrics in evidencia/gates.py, the source metrics in evidencia/sources.py and the embed metrics in evidencia/embeddings.py. Every metric that observability.py defines must appear in the metrics table, with its labels. -->
+<!-- agent-hint: Backed by evidencia/observability.py (request ids, log formats, metric definitions), the observe middleware and the /metrics route in evidencia/api.py, the gate log lines in evidencia/pipeline.py, the decision metrics in evidencia/gates.py, the source metrics in evidencia/sources/breaker.py and the embed metrics in evidencia/embeddings.py. Every metric that observability.py defines must appear in the metrics table, with its labels. -->
 
 # Observability
 
