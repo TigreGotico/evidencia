@@ -1,0 +1,33 @@
+{
+ "head": {
+  "link": [],
+  "vars": [
+   "date",
+   "title",
+   "english"
+  ]
+ },
+ "results": {
+  "distinct": false,
+  "ordered": true,
+  "bindings": [
+   {
+    "date": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2014-05-13"
+    },
+    "title": {
+     "type": "literal",
+     "xml:lang": "pt",
+     "value": "Acórdão do Tribunal de Justiça (Grande Secção) de 13 de maio de 2014.#Google Spain SL e Google Inc. contra Agencia Española de Protección de Datos (AEPD) e Mario Costeja González.#Pedido de decisão prejudicial apresentado pela Audiencia Nacional.#Dados pessoais — Proteção das pessoas singulares no que diz respeito ao tratamento desses dados — Diretiva 95/46/CE — Artigos 2.°, 4.°, 12.° e 14.° — Âmbito de aplicação material e territorial — Motores de busca na Internet — Tratamento de dados contidos em sítios web — Pesquisa, indexação e armazenamento desses dados — Responsabilidade do operador do motor de busca — Estabelecimento no território de um Estado‑Membro — Alcance das obrigações desse operador e dos direitos da pessoa em causa — Carta dos Direitos Fundamentais da União Europeia — Artigos 7.° e 8.°.#Processo C‑131/12."
+    },
+    "english": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Judgment of the Court (Grand Chamber), 13 May 2014.#Google Spain SL and Google Inc. v Agencia Española de Protección de Datos (AEPD) and Mario Costeja González.#Request for a preliminary ruling from the Audiencia Nacional.#Personal data — Protection of individuals with regard to the processing of such data — Directive 95/46/EC — Articles 2, 4, 12 and 14 — Material and territorial scope — Internet search engines — Processing of data contained on websites — Searching for, indexing and storage of such data — Responsibility of the operator of the search engine — Establishment on the territory of a Member State — Extent of that operator’s obligations and of the data subject’s rights — Charter of Fundamental Rights of the European Union — Articles 7 and 8.#Case C‑131/12."
+    }
+   }
+  ]
+ }
+}

@@ -112,8 +112,9 @@ def _markdown(text: str) -> Iterable[str]:
             yield f"{heading}\n{body}" if heading else body
 
 
-def chunk(content: str | bytes, fmt: str) -> list[str]:
-    """Split one document into paragraphs. ``content`` is the document itself, never a path or URL."""
+def chunk(content: str | bytes, fmt: str, min_words: int = 5) -> list[str]:
+    """Split one document into paragraphs. ``content`` is the document itself, never a path or URL. A PDF
+    paragraph with fewer than ``min_words`` words of four or more letters is left out."""
     if fmt not in FORMATS:
         raise ValueError(f"unknown format {fmt!r}; expected one of {FORMATS}")
     if fmt == "pdf":
@@ -122,7 +123,7 @@ def chunk(content: str | bytes, fmt: str) -> list[str]:
         with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
             f.write(content)
         try:
-            chunks: Iterable[str] = list(PDFParagraphSplitter().chunk(f.name))
+            chunks: Iterable[str] = list(PDFParagraphSplitter({"min_words": min_words}).chunk(f.name))
         except Exception as e:
             raise ValueError(f"could not read the pdf: {type(e).__name__}") from e
         finally:

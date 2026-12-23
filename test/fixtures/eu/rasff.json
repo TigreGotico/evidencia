@@ -1,0 +1,39 @@
+{
+ "notifications": [
+  {
+   "notifId": 513893,
+   "ecValidationDate": "09-11-2021 15:11:54",
+   "reference": "2021.6082",
+   "notifyingCountry": {
+    "organizationName": "Italy",
+    "isoCode": "IT"
+   },
+   "subject": "undeclared eggs in sugar decorations",
+   "productCategory": {
+    "id": 18437,
+    "description": "confectionery"
+   },
+   "productType": {
+    "id": 283,
+    "description": "food"
+   },
+   "notificationClassification": {
+    "id": 306,
+    "description": "alert notification"
+   },
+   "riskDecision": {
+    "id": 18761,
+    "description": "serious"
+   },
+   "published": false,
+   "originCountries": [
+    {
+     "organizationName": "Portugal",
+     "isoCode": "PT"
+    }
+   ]
+  }
+ ],
+ "totalPages": 1,
+ "totalElements": 1
+}

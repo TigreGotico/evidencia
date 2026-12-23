@@ -1,0 +1,100 @@
+{
+ "notices": [
+  {
+   "deadline-receipt-tender-date-lot": [
+    "2027-01-14Z",
+    "2027-01-14Z",
+    "2027-01-14Z",
+    "2027-01-14Z",
+    "2027-01-14Z",
+    "2027-01-14Z",
+    "2027-01-14Z",
+    "2027-01-14Z"
+   ],
+   "notice-type": "cn-standard",
+   "publication-number": "875326-2026",
+   "buyer-name": {
+    "por": [
+     "Unidade Local de Saúde do Oeste, EPE"
+    ]
+   },
+   "publication-date": "2026-12-17+01:00",
+   "total-value-cur": [
+    "EUR"
+   ],
+   "notice-title": {
+    "hun": "Portugália – Mentőszolgálat – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "lav": "Portugāle – Neatliekamās medicīniskās palīdzības pakalpojumi – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "swe": "Portugal – Ambulanstjänster – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "gle": "An Phortaingéil – Ambulance services – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "ell": "Πορτογαλία – Υπηρεσίες ασθενοφόρων – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "spa": "Portugal – Servicios de ambulancia – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "est": "Portugal – Kiirabiteenused – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "nld": "Portugal – Ambulancediensten – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "fin": "Portugali – Sairaankuljetuspalvelut – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "pol": "Portugalia – Usługi ambulatoryjne – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "hrv": "Portugal – Usluge kola hitne pomoći – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "ces": "Portugalsko – Sanitní služby – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "dan": "Portugal – Ambulancetjenester – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "ron": "Portugalia – Servicii de ambulanţă – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "por": "Portugal – Serviços de ambulâncias – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "slk": "Portugalsko – Služby sanitárnych vozidiel – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "fra": "Portugal – Services ambulanciers – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "mlt": "Il-Portugall – Servizzi ta' l-ambulanza – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "deu": "Portugal – Einsatz von Krankenwagen – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "lit": "Portugalija – Greitosios pagalbos paslaugos – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "ita": "Portogallo – Servizi di ambulanza – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "bul": "Пopтyгaлия – Услуги на линейки по транспортиране на пациенти – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "slv": "Portugalska – Storitve rešilnih avtomobilov – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários",
+    "eng": "Portugal – Ambulance services – Aquisição de Prestação de Serviços de Transporte de Doentes não Urgentes em Ambulância e Veículo Dedicado ao Transporte de Doentes (VDTD) para assegurar as necessidades dos Cuidados de Saúde Primários"
+   },
+   "total-value": 5200000
+  },
+  {
+   "deadline-receipt-tender-date-lot": [
+    "2026-12-30Z"
+   ],
+   "notice-type": "cn-standard",
+   "publication-number": "835039-2026",
+   "buyer-name": {
+    "por": [
+     "Unidade Local de Saúde de Santo António, EPE"
+    ]
+   },
+   "publication-date": "2026-12-01+01:00",
+   "total-value-cur": [
+    "EUR"
+   ],
+   "notice-title": {
+    "hun": "Portugália – Mentőszolgálat – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "lav": "Portugāle – Neatliekamās medicīniskās palīdzības pakalpojumi – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "swe": "Portugal – Ambulanstjänster – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "gle": "An Phortaingéil – Ambulance services – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "ell": "Πορτογαλία – Υπηρεσίες ασθενοφόρων – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "spa": "Portugal – Servicios de ambulancia – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "est": "Portugal – Kiirabiteenused – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "nld": "Portugal – Ambulancediensten – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "fin": "Portugali – Sairaankuljetuspalvelut – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "pol": "Portugalia – Usługi ambulatoryjne – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "hrv": "Portugal – Usluge kola hitne pomoći – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "ces": "Portugalsko – Sanitní služby – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "dan": "Portugal – Ambulancetjenester – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "ron": "Portugalia – Servicii de ambulanţă – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "por": "Portugal – Serviços de ambulâncias – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "slk": "Portugalsko – Služby sanitárnych vozidiel – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "fra": "Portugal – Services ambulanciers – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "mlt": "Il-Portugall – Servizzi ta' l-ambulanza – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "deu": "Portugal – Einsatz von Krankenwagen – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "lit": "Portugalija – Greitosios pagalbos paslaugos – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "ita": "Portogallo – Servizi di ambulanza – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "bul": "Пopтyгaлия – Услуги на линейки по транспортиране на пациенти – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "slv": "Portugalska – Storitve rešilnih avtomobilov – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)",
+    "eng": "Portugal – Ambulance services – Aquisição de Serviços para transporte de doentes não urgentes do HSA, CMIN, HML e CICA com origem no domicílio (SGTD)"
+   },
+   "total-value": 404013.6
+  }
+ ],
+ "totalNoticeCount": 748,
+ "iterationNextToken": null,
+ "timedOut": false
+}

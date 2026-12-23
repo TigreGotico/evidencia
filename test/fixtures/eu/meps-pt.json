@@ -1,0 +1,242 @@
+{
+ "data": [
+  {
+   "id": "person/110673",
+   "type": "Person",
+   "identifier": "110673",
+   "label": "Ana Miguel PEDRO",
+   "familyName": "Pedro",
+   "givenName": "Ana Miguel",
+   "sortLabel": "PEDROA",
+   "api:country-of-representation": "PT",
+   "api:political-group": "PPE"
+  },
+  {
+   "id": "person/197738",
+   "type": "Person",
+   "identifier": "197738",
+   "label": "Lídia PEREIRA",
+   "familyName": "Pereira",
+   "givenName": "Lídia",
+   "sortLabel": "PEREIRALIDIA",
+   "api:country-of-representation": "PT",
+   "api:political-group": "PPE"
+  },
+  {
+   "id": "person/210480",
+   "type": "Person",
+   "identifier": "210480",
+   "label": "Marta TEMIDO",
+   "familyName": "Temido",
+   "givenName": "Marta",
+   "sortLabel": "TEMIDOM",
+   "api:country-of-representation": "PT",
+   "api:political-group": "S&D"
+  },
+  {
+   "id": "person/257048",
+   "type": "Person",
+   "identifier": "257048",
+   "label": "Paulo DO NASCIMENTO CABRAL",
+   "familyName": "do Nascimento Cabral",
+   "givenName": "Paulo",
+   "sortLabel": "DONASCIMENTOCABRALP",
+   "api:country-of-representation": "PT",
+   "api:political-group": "PPE"
+  },
+  {
+   "id": "person/257050",
+   "type": "Person",
+   "identifier": "257050",
+   "label": "António TÂNGER CORRÊA",
+   "familyName": "Tânger Corrêa",
+   "givenName": "António",
+   "sortLabel": "TANGERCORREAA",
+   "api:country-of-representation": "PT",
+   "api:political-group": "PfE"
+  },
+  {
+   "id": "person/257053",
+   "type": "Person",
+   "identifier": "257053",
+   "label": "Ana Catarina MENDES",
+   "familyName": "Mendes",
+   "givenName": "Ana Catarina",
+   "sortLabel": "MENDESA",
+   "api:country-of-representation": "PT",
+   "api:political-group": "S&D"
+  },
+  {
+   "id": "person/257054",
+   "type": "Person",
+   "identifier": "257054",
+   "label": "Tiago MOREIRA DE SÁ",
+   "familyName": "Moreira de Sá",
+   "givenName": "Tiago",
+   "sortLabel": "MOREIRADESAT",
+   "api:country-of-representation": "PT",
+   "api:political-group": "PfE"
+  },
+  {
+   "id": "person/257057",
+   "type": "Person",
+   "identifier": "257057",
+   "label": "João COTRIM DE FIGUEIREDO",
+   "familyName": "Cotrim De Figueiredo",
+   "givenName": "João",
+   "sortLabel": "COTRIMDEFIGUEIREDOJ",
+   "api:country-of-representation": "PT",
+   "api:political-group": "Renew"
+  },
+  {
+   "id": "person/257059",
+   "type": "Person",
+   "identifier": "257059",
+   "label": "Bruno GONÇALVES",
+   "familyName": "Gonçalves",
+   "givenName": "Bruno",
+   "sortLabel": "GONCALVESB",
+   "api:country-of-representation": "PT",
+   "api:political-group": "S&D"
+  },
+  {
+   "id": "person/257061",
+   "type": "Person",
+   "identifier": "257061",
+   "label": "Ana VASCONCELOS",
+   "familyName": "Vasconcelos",
+   "givenName": "Ana",
+   "sortLabel": "VASCONCELOSA",
+   "api:country-of-representation": "PT",
+   "api:political-group": "Renew"
+  },
+  {
+   "id": "person/257063",
+   "type": "Person",
+   "identifier": "257063",
+   "label": "Catarina MARTINS",
+   "familyName": "Martins",
+   "givenName": "Catarina",
+   "sortLabel": "MARTINSC",
+   "api:country-of-representation": "PT",
+   "api:political-group": "The Left"
+  },
+  {
+   "id": "person/257065",
+   "type": "Person",
+   "identifier": "257065",
+   "label": "Sérgio HUMBERTO",
+   "familyName": "Humberto",
+   "givenName": "Sérgio",
+   "sortLabel": "HUMBERTOS",
+   "api:country-of-representation": "PT",
+   "api:political-group": "PPE"
+  },
+  {
+   "id": "person/257066",
+   "type": "Person",
+   "identifier": "257066",
+   "label": "André FRANQUEIRA RODRIGUES",
+   "familyName": "Franqueira Rodrigues",
+   "givenName": "André",
+   "sortLabel": "FRANQUEIRARODRIGUESAN",
+   "api:country-of-representation": "PT",
+   "api:political-group": "S&D"
+  },
+  {
+   "id": "person/257068",
+   "type": "Person",
+   "identifier": "257068",
+   "label": "Hélder SOUSA SILVA",
+   "familyName": "Sousa Silva",
+   "givenName": "Hélder",
+   "sortLabel": "SOUSASILVAH",
+   "api:country-of-representation": "PT",
+   "api:political-group": "PPE"
+  },
+  {
+   "id": "person/257071",
+   "type": "Person",
+   "identifier": "257071",
+   "label": "Carla TAVARES",
+   "familyName": "Tavares",
+   "givenName": "Carla",
+   "sortLabel": "TAVARESC",
+   "api:country-of-representation": "PT",
+   "api:political-group": "S&D"
+  },
+  {
+   "id": "person/257075",
+   "type": "Person",
+   "identifier": "257075",
+   "label": "Isilda GOMES",
+   "familyName": "Gomes",
+   "givenName": "Isilda",
+   "sortLabel": "GOMESI",
+   "api:country-of-representation": "PT",
+   "api:political-group": "S&D"
+  },
+  {
+   "id": "person/257078",
+   "type": "Person",
+   "identifier": "257078",
+   "label": "Paulo CUNHA",
+   "familyName": "Cunha",
+   "givenName": "Paulo",
+   "sortLabel": "CUNHAP",
+   "api:country-of-representation": "PT",
+   "api:political-group": "PPE"
+  },
+  {
+   "id": "person/257079",
+   "type": "Person",
+   "identifier": "257079",
+   "label": "Sérgio GONÇALVES",
+   "familyName": "Gonçalves",
+   "givenName": "Sérgio",
+   "sortLabel": "GONCALVESS",
+   "api:country-of-representation": "PT",
+   "api:political-group": "S&D"
+  },
+  {
+   "id": "person/257081",
+   "type": "Person",
+   "identifier": "257081",
+   "label": "Sebastião BUGALHO",
+   "familyName": "Bugalho",
+   "givenName": "Sebastião",
+   "sortLabel": "BUGALHOS",
+   "api:country-of-representation": "PT",
+   "api:political-group": "PPE"
+  },
+  {
+   "id": "person/257083",
+   "type": "Person",
+   "identifier": "257083",
+   "label": "João OLIVEIRA",
+   "familyName": "Oliveira",
+   "givenName": "João",
+   "sortLabel": "OLIVEIRAJ",
+   "api:country-of-representation": "PT",
+   "api:political-group": "The Left"
+  },
+  {
+   "id": "person/28307",
+   "type": "Person",
+   "identifier": "28307",
+   "label": "Francisco ASSIS",
+   "familyName": "Assis",
+   "givenName": "Francisco",
+   "sortLabel": "ASSIS",
+   "api:country-of-representation": "PT",
+   "api:political-group": "S&D"
+  }
+ ],
+ "@context": [
+  {
+   "data": "@graph",
+   "@base": "https://data.europarl.europa.eu/"
+  },
+  "https://data.europarl.europa.eu/api/v2/context.jsonld"
+ ]
+}
