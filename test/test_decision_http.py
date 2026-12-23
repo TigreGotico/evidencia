@@ -66,8 +66,9 @@ def test_bearer_key_is_sent(server):
 
 def test_wrong_key_is_unavailable_not_an_answer(server):
     server["key"] = "s3cret"
-    with pytest.raises(DecisionUnavailable, match="401"):
+    with pytest.raises(DecisionUnavailable) as e:
         HttpDecision(server["url"], key="wrong").ask({}, {"q": {"type": "noul", "instructions": "?"}})
+    assert e.value.__cause__.response.status_code == 401
 
 
 def test_missing_answer_is_unavailable(server):

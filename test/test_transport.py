@@ -3,6 +3,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+from curl_cffi.const import CurlECode
 from unblock_requests import CloudflareSession
 
 from evidencia import Config
@@ -78,8 +79,9 @@ def test_a_post_through_the_session_is_read_in_full(site):
 
 
 def test_a_challenge_without_a_solver_is_source_unavailable_and_never_an_archived_copy(site):
-    with pytest.raises(SourceUnavailable, match=r"^dados\.gov\.pt: "):
+    with pytest.raises(SourceUnavailable, match=r"^dados\.gov\.pt: ") as e:
         dados(site).search("escolas de Lisboa", 2)
+    assert type(e.value.__cause__) is RuntimeError      # the challenge, not an HTTP or connection error
     assert Site.solves == []
 
 
@@ -124,8 +126,9 @@ def test_curl_stops_a_reply_larger_than_the_largest_cap_of_the_sources():
     server = ThreadingHTTPServer(("127.0.0.1", 0), Big)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
-        with pytest.raises(SourceUnavailable, match=r"curl: \(63\)"):
+        with pytest.raises(SourceUnavailable, match=r"^dados\.gov\.pt: ") as e:
             dados(f"http://127.0.0.1:{server.server_address[1]}").search("escolas", 1)
+        assert e.value.__cause__.code == CurlECode.FILESIZE_EXCEEDED
     finally:
         server.shutdown()
 

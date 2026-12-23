@@ -58,5 +58,8 @@ def test_a_vector_store_search_needs_the_key():
 
 def test_an_unserved_openai_route_says_why():
     client, _ = sdk()
-    with pytest.raises(openai.NotFoundError, match="Not Found"):
+    with pytest.raises(openai.NotFoundError) as e:
         client.chat.completions.create(model="x", messages=[{"role": "user", "content": Q}])
+    body = e.value.response.json()
+    assert body["error"]["message"]
+    assert body["error"]["message"] == body["detail"]
