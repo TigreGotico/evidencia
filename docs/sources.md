@@ -137,9 +137,13 @@ A source that does not complete a request in `source_timeout` seconds (default 1
 ]
 ```
 
-The service log has the cause. When the source answers in a later round, `error` is `null`.
+`error` is `fault` when the source replied in a form evidencia could not use, or evidencia's code for that source failed; the traceback is in the log. For `unavailable`, the log has the cause. When the source answers in a later round, `error` is `null`.
 
-After 3 failures of the service in a row, evidencia pauses the source for 60 seconds. A failure of the service is a connection error, a timeout, a challenge that no solver passed, or an HTTP status of 429 or 500 and above. A reply that evidencia cannot read fails only its own question and does not count. During the pause, the source returns `unavailable` at once and sends no request. After the pause, one request tries the service, and the others return `unavailable` until it ends. When it fails, the pause starts again. When it succeeds, the count of failures goes back to zero. `GET /v1/sources` gives the `health` of each enabled source, as in [the API reference](api.md#sources).
+After 3 failures of the service in a row, evidencia pauses the source for 60 seconds. A failure of the service is a connection error, a timeout, a challenge that no solver passed, an empty or rate-limited WHOIS reply, or an HTTP status of 429 or 500 and above. A reply that evidencia cannot decode, such as invalid JSON, fails only its own question and does not count.
+
+A fault neither pauses the source nor clears a run of failures. evidencia writes an `ERROR` line with the traceback, and counts it in `faults` of the source health, apart from `failures`. A source keeps an older reference list when reading the new one ends in a fault, and tries again after 60 seconds.
+
+During the pause, the source returns `unavailable` at once and sends no request. After the pause, one request tries the service, and the others return `unavailable` until it ends. When it fails, the pause starts again. When it succeeds, the count of failures goes back to zero. `GET /v1/sources` gives the `health` of each enabled source, as in [the API reference](api.md#sources).
 
 A request cannot name a collection that has the name of a source in the same request. It returns 422.
 

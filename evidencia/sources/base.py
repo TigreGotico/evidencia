@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 import re
 import time
-import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from typing import Protocol
 from zoneinfo import ZoneInfo
@@ -14,7 +13,7 @@ import requests
 from evidencia.index import Collection, Embed, Passage
 from evidencia.sources.breaker import Breaker
 from evidencia.sources.cache import CACHE_TTL, SingleFlightCache
-from evidencia.sources.errors import SourceUnavailable
+from evidencia.sources.errors import SourceFault, SourceUnavailable, classify
 from evidencia.sources.http import MAX_REMOTE_BYTES, decode_json, read
 from evidencia.sources.refresh import LISTS_TTL, Refreshed
 from evidencia.sources.text import NAME, SENTENCE_START, fold, gazetteer
@@ -22,6 +21,7 @@ from evidencia.sources.text import NAME, SENTENCE_START, fold, gazetteer
 
 MAX_QUERY = 300                 # the longest keyword search: CirrusSearch refuses a longer one
 LISBON = ZoneInfo("Europe/Lisbon")
+SURROGATE = re.compile("[\ud800-\udfff]")   # half of a pair, which JSON can name and UTF-8 cannot write
 
 
 class Source(Protocol):
@@ -38,6 +38,12 @@ class Document:
     url: str
     text: str
     fmt: str = "text"
+
+    def __post_init__(self):
+        # a reply can hold any JSON value where a text belongs
+        for value in (self.title, self.url, self.text, f"{self.key}"):
+            if not isinstance(value, str) or SURROGATE.search(value):
+                raise TypeError(f"a document needs text, got {value!a:.80}")
 
 
 class RemoteSource:
@@ -137,13 +143,14 @@ class RemoteSource:
         start = time.monotonic()
         try:
             docs = self.fetch(question)
-        except (NotImplementedError, RecursionError):
-            raise
-        except (SourceUnavailable, requests.RequestException, OSError, ValueError, KeyError, TypeError, AttributeError,
-                IndexError, ET.ParseError, RuntimeError) as e:   # RuntimeError: a challenge or a solver that failed
-            self._breaker.failed(e, time.monotonic() - start)
-            if isinstance(e, SourceUnavailable):
-                raise
+        except Exception as e:
+            error = classify(self.name, e)
+            if isinstance(error, SourceFault):
+                self._breaker.faulted(error, time.monotonic() - start)
+            else:
+                self._breaker.failed(e, time.monotonic() - start)
+            if isinstance(error, SourceUnavailable):
+                raise error
             raise SourceUnavailable(f"{self.name}: {type(e).__name__}: {e}") from e
         self._breaker.succeeded(time.monotonic() - start)
         col = Collection(self.name, lang=self.lang, embed=self.embed)

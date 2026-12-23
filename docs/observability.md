@@ -123,6 +123,7 @@ The counters start at zero when the process starts. Each worker process has its 
 | `evidencia_select_batch_size` | histogram | none | Passages in one `select` call |
 | `evidencia_source_fetches_total` | counter | `source` | Fetches from a public source, failed ones included. An answer from the cache is not a fetch |
 | `evidencia_source_errors_total` | counter | `source` | Failed fetches and failed list refreshes of a public source |
+| `evidencia_source_faults_total` | counter | `source` | Fetches and list refreshes of a public source that ended in a fault. Refer to [Public sources](sources.md) |
 | `evidencia_source_pauses_total` | counter | `source` | Times the circuit breaker paused a public source for 60 seconds. A failure during a pause makes the pause longer and is not a new pause. Refer to [Public sources](sources.md) |
 | `evidencia_embed_calls_total` | counter | none | Calls to the embedder |
 | `evidencia_embed_texts_total` | counter | none | Texts that the embedder embedded |
@@ -136,6 +137,7 @@ Some example queries:
 | Abstentions per minute, by gate | `60 * sum by (gate) (rate(evidencia_abstentions_total[5m]))` |
 | 95th percentile latency of `/v1/answer` | `histogram_quantile(0.95, rate(evidencia_request_seconds_bucket{route="/v1/answer"}[5m]))` |
 | Sources that the breaker paused in the last hour | `increase(evidencia_source_pauses_total[1h]) > 0` |
+| Sources with a fault in the last day | `increase(evidencia_source_faults_total[1d]) > 0` |
 | Share of failed decision calls | `sum(rate(evidencia_decision_errors_total{error="unavailable"}[5m])) / sum(rate(evidencia_decision_calls_total[5m]))` |
 
 ---

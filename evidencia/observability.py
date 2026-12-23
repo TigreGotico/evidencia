@@ -38,6 +38,8 @@ SELECT_BATCH = Histogram("evidencia_select_batch_size", "Passages in one select 
                          buckets=(1, 2, 4, 8, 16, 32, 64))
 SOURCE_FETCHES = Counter("evidencia_source_fetches", "Fetches from a remote source, failed ones included", ["source"])
 SOURCE_ERRORS = Counter("evidencia_source_errors", "Failed fetches and list refreshes of a remote source", ["source"])
+SOURCE_FAULTS = Counter("evidencia_source_faults", "Fetches and list refreshes that a fault of a remote source failed",
+                        ["source"])
 SOURCE_PAUSES = Counter("evidencia_source_pauses", "Times the circuit breaker paused a remote source", ["source"])
 EMBED_CALLS = Counter("evidencia_embed_calls", "Calls to the embedder")
 EMBED_TEXTS = Counter("evidencia_embed_texts", "Texts embedded")

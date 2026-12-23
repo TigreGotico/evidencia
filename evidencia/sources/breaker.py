@@ -1,20 +1,25 @@
 """The circuit breaker of a source and the health it reports."""
 from __future__ import annotations
 
+import logging
 import threading
 import time
+import traceback
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import requests
 
-from evidencia.observability import SOURCE_ERRORS, SOURCE_FETCHES, SOURCE_PAUSES
-from evidencia.sources.errors import SourceUnavailable
+from evidencia.observability import SOURCE_ERRORS, SOURCE_FAULTS, SOURCE_FETCHES, SOURCE_PAUSES
+from evidencia.sources.errors import SourceFault, SourceUnavailable
 
 if TYPE_CHECKING:
     from evidencia.sources.base import RemoteSource
 
 
+LOG = logging.getLogger("evidencia")
+PACKAGE = Path(__file__).parents[1]
 BREAKER_FAILURES = 3            # failed fetches in a row that pause a source
 BREAKER_PAUSE = 60.0            # seconds a paused source answers SourceUnavailable without a request
 
@@ -26,18 +31,19 @@ class Breaker:
         self.source = source        # its name is read when used: a subclass may set it after __init__
         self.paused_until = 0.0
         self._lock = threading.Lock()
-        self._fetches = self._failures = self._in_a_row = 0
+        self._fetches = self._failures = self._in_a_row = self._faults = 0
         self._trying = False
         self._last_error: str | None = None
         self._last_error_at: str | None = None
         self._last_latency_ms: int | None = None
+        self._last_fault: str | None = None
 
     def health(self) -> dict:
-        """The fetches since start, the failures, the last error and how long the source stays paused."""
+        """The fetches since start, the failures, the faults and how long the source stays paused."""
         with self._lock:
             return {"fetches": self._fetches, "failures": self._failures, "consecutive_failures": self._in_a_row,
                     "last_error": self._last_error, "last_error_at": self._last_error_at,
-                    "last_latency_ms": self._last_latency_ms,
+                    "last_latency_ms": self._last_latency_ms, "faults": self._faults, "last_fault": self._last_fault,
                     "paused_for_s": max(0, round(self.paused_until - time.monotonic()))}
 
     def admit(self) -> bool:
@@ -99,3 +105,25 @@ class Breaker:
             # the type and status only: the message of an HTTP error holds the URL, and the URL holds the question
             self._last_error = f"{self.source.name}: {type(error).__name__}" + (f" {status}" if status else "")
             self._last_error_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+    def faulted(self, error: SourceFault, seconds: float | None = None):
+        """Log a fault and count it apart from the failures, once however many readers receive it. It neither counts
+        towards a pause nor ends a run of failures. ``seconds``: the duration of the fetch that it failed."""
+        with self._lock:
+            if error.reported:
+                return
+            error.reported = True
+        cause = error.__cause__
+        LOG.error("source fault: %s", error, exc_info=error)
+        SOURCE_FAULTS.labels(self.source.name).inc()
+        frame = [f for f in traceback.extract_tb(cause.__traceback__) if Path(f.filename).is_relative_to(PACKAGE)][-1]
+        if seconds is not None:
+            SOURCE_FETCHES.labels(self.source.name).inc()
+        with self._lock:
+            self._faults += 1
+            if seconds is not None:
+                self._fetches += 1
+                self._last_latency_ms = round(seconds * 1000)
+            # the type and line only: the message can hold words of the question
+            self._last_fault = (f"{self.source.name}: {type(cause).__name__} at "
+                                f"{Path(frame.filename).relative_to(PACKAGE).as_posix()}:{frame.lineno}")

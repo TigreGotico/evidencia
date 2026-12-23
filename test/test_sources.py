@@ -380,7 +380,8 @@ def test_health_counts_requests_and_failures_and_keeps_the_last_error():
     source = Wikipedia(FakeHttp(lambda url, params: requests.ConnectionError("no route") if state["down"]
                                 else wiki_route(url, params)), STOPWORDS)
     assert source.health() == {"fetches": 0, "failures": 0, "consecutive_failures": 0, "last_error": None,
-                               "last_error_at": None, "last_latency_ms": None, "paused_for_s": 0}
+                               "last_error_at": None, "last_latency_ms": None, "faults": 0, "last_fault": None,
+                               "paused_for_s": 0}
     source.search("Lisboa", 2)
     source.search("Lisboa", 2)     # from the cache: not a fetch
     state["down"] = True

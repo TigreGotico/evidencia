@@ -12,7 +12,7 @@ from evidencia.sources.catalogues import (AguedaDados, CascaisDados, Ckan, Dados
 from evidencia.sources.dgeg import Dgeg
 from evidencia.sources.dicionario_aberto import DicionarioAberto
 from evidencia.sources.dns_pt import DnsPt
-from evidencia.sources.errors import SourceUnavailable
+from evidencia.sources.errors import SourceFault, SourceUnavailable
 from evidencia.sources.geoapi_pt import GeoApiPt
 from evidencia.sources.gleif import Gleif
 from evidencia.sources.gov_pt import GovPt

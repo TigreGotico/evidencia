@@ -7,6 +7,7 @@ import time
 from typing import TYPE_CHECKING, Callable
 
 from evidencia.sources.breaker import BREAKER_PAUSE
+from evidencia.sources.errors import SourceFault, classify
 
 if TYPE_CHECKING:
     from evidencia.sources.base import RemoteSource
@@ -41,10 +42,14 @@ class Refreshed:
             try:
                 value = fetch(source)
             except Exception as e:
+                error = classify(source.name, e)
                 if not hit or not source.keep_stale:
-                    self.failures = (now_failures + 1, e)
-                    raise
-                source._breaker.noted(e)
+                    self.failures = (now_failures + 1, error)
+                    raise error
+                if isinstance(error, SourceFault):
+                    source._breaker.faulted(error)
+                else:
+                    source._breaker.noted(e)
                 LOG.warning("%s: cannot refresh %s (%s); keeping the list read %d s ago",
                             source.name, name, e, now - hit[0])
                 self.hit = (hit[0], now + BREAKER_PAUSE, hit[2])
@@ -55,8 +60,9 @@ class Refreshed:
 
 def refreshed(fetch: Callable) -> property:
     """A property that is fetched again after ``lists_ttl`` seconds of its source. Readers at the same time share
-    one fetch. When a fetch fails, the failure counts in the health of the source. A source with ``keep_stale``
-    then keeps the older value and tries again after BREAKER_PAUSE seconds; another source fails the question."""
+    one fetch. When the source cannot be read or its code for it fails, that counts in the health of the source.
+    A source with ``keep_stale`` then keeps the older value and tries again after BREAKER_PAUSE seconds; another
+    source fails the question."""
     name = fetch.__name__
     return property(lambda source: source._lists.setdefault(name, Refreshed()).get(source, name, fetch),
                     doc=fetch.__doc__)

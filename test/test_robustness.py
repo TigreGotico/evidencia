@@ -13,7 +13,7 @@ from evidencia.api import create_app
 from evidencia.decision import BATCH
 from evidencia.index import Collection
 from evidencia.pipeline import strip_citations
-from evidencia.sources import ArquivoPt, SourceUnavailable, Wikipedia
+from evidencia.sources import ArquivoPt, SourceFault, SourceUnavailable, Wikipedia
 from test_sources import STOPWORDS, FakeHttp, FakeResponse
 
 Q = "Qual é a capital de Portugal?"
@@ -184,9 +184,11 @@ class BrokenSource(Wikipedia):
         raise NotImplementedError("a bug, not an outage")
 
 
-def test_a_programming_error_in_a_source_is_raised_not_reported_as_an_outage():
-    with pytest.raises(NotImplementedError):
-        BrokenSource(FakeHttp(lambda url, params: {}), STOPWORDS).search(Q, 1)
+def test_a_programming_error_in_a_source_is_a_fault_not_an_outage():
+    source = BrokenSource(FakeHttp(lambda url, params: {}), STOPWORDS)
+    with pytest.raises(SourceFault):
+        source.search(Q, 1)
+    assert (source.health()["faults"], source.health()["failures"]) == (1, 0)
 
 
 class SlowSend(FakeHttp):

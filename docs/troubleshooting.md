@@ -36,6 +36,7 @@ Find the message that you see, then do the fix.
 | `the chat model provider is rate limiting or the account has no credit` | Wait a minute, or add credit to the account. Free models on OpenRouter often give this |
 | `decision backend unavailable` | The decision model cannot answer, so evidencia refuses with 503. Read the service log and restore the decision model. With `fail_open = true`, evidencia answers without gates and marks the response `gates: "unavailable"` or `"partial"` |
 | `sources not enabled on this service: [...]` | Add the source to `sources` in the configuration, or do not tick it |
+| A source reports `fault` | The source replied in a form evidencia could not use, or evidencia's code for that source failed; the traceback is in the log, on the `source fault` line. Report it |
 | `no collection 'x'` | Add a document to that collection first |
 | `name a collection, at least one source, or both` | Choose a collection or tick a source |
 
