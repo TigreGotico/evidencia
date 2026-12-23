@@ -1,0 +1,35 @@
+[
+ {
+  "IndicadorCod": "0012101",
+  "IndicadorDsg": "Óbitos (N.º) por Local de residência (NUTS - 2024), Sexo, Grupo etário e Dia do óbito; Anual - INE, Óbitos",
+  "MetaInfUrl": "https://www.ine.pt/bddXplorer/htdocs/minfo.jsp?var_cd=0012101&lingua=PT",
+  "DataExtracao": "2026-12-23T21:45:41.962Z",
+  "DataUltimoAtualizacao": "2026-12-18",
+  "UltimoPref": "2026",
+  "Dados": {
+   "2026": [
+    {
+     "geocod": "PT",
+     "geodsg": "Portugal",
+     "dim_3": "T",
+     "dim_3_t": "HM",
+     "dim_4": "T",
+     "dim_4_t": "Total",
+     "dim_5": "T",
+     "dim_5_t": "Total",
+     "sinal_conv": "//",
+     "sinal_conv_desc": "Dado preliminar",
+     "ind_string": "110 174 //",
+     "valor": "110174"
+    }
+   ]
+  },
+  "Sucesso": {
+   "Verdadeiro": [
+    {
+     "Msg": "OK"
+    }
+   ]
+  }
+ }
+]

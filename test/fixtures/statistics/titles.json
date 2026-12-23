@@ -1,0 +1,226 @@
+{
+"0012918": {
+"IndicadorNome": "População residente (N.º) por Local de residência (NUTS - 2024), Sexo e Grupo etário; Anual - INE, Estimativas anuais da população residente",
+"UnidadeMedida": "Número (N.º)",
+"Potencia10": "0",
+"Periodic": "Anual",
+"other": {
+"3:T": "HM",
+"4:T": "Total"
+}
+},
+"0012094": {
+"IndicadorNome": "Nados-vivos (N.º) por Local de residência da mãe (NUTS - 2024) e Sexo; Mensal - INE, Nados-vivos",
+"UnidadeMedida": "Número (N.º)",
+"Potencia10": "0",
+"Periodic": "Mensal",
+"other": {
+"3:T": "HM"
+}
+},
+"0012101": {
+"IndicadorNome": "Óbitos (N.º) por Local de residência (NUTS - 2024), Sexo, Grupo etário e Dia do óbito; Anual - INE, Óbitos",
+"UnidadeMedida": "Número (N.º)",
+"Potencia10": "0",
+"Periodic": "Mensal",
+"other": {
+"3:T": "HM",
+"4:T": "Total",
+"5:T": "Total"
+}
+},
+"0012136": {
+"IndicadorNome": "Taxa de desemprego (Série 2021 - %) por Local de residência (NUTS - 2024) e Sexo; Trimestral - INE, Inquérito ao emprego (Série - 2021)",
+"UnidadeMedida": "Percentagem (%)",
+"Potencia10": "0",
+"Periodic": "Trimestral",
+"other": {
+"3:T": "HM"
+}
+},
+"0012192": {
+"IndicadorNome": "Taxa de emprego (Série 2021 - %) por Local de residência (NUTS - 2024), Sexo e Grupo etário; Anual - INE, Inquérito ao emprego (Série - 2021)",
+"UnidadeMedida": "Percentagem (%)",
+"Potencia10": "0",
+"Periodic": "Anual",
+"other": {
+"3:T": "HM",
+"4:T": "Total"
+}
+},
+"0014648": {
+"IndicadorNome": "Índice de preços no consumidor (Taxa de variação homóloga - Base 2025 - %) por Localização geográfica e Agregados especiais; Mensal - INE, Índice de preços no consumidor",
+"UnidadeMedida": "Percentagem (%)",
+"Potencia10": "0",
+"Periodic": "Mensal",
+"other": {
+"3:T": "Total"
+}
+},
+"0014657": {
+"IndicadorNome": "Índice harmonizado de preços no consumidor (Taxa de variação média dos últimos 12 meses - Base 2025 - %) por Consumo individual por objetivo; Mensal - INE, Índice de preços no consumidor",
+"UnidadeMedida": "Percentagem (%)",
+"Potencia10": "0",
+"Periodic": "Mensal",
+"other": {
+"3:T": "Total"
+}
+},
+"0013428": {
+"IndicadorNome": "Produto interno bruto (B.1*g) a preços correntes (Base 2021 - €); Trimestral - INE, Contas nacionais trimestrais",
+"UnidadeMedida": "Euro (€)",
+"Potencia10": "6",
+"Periodic": "Trimestral",
+"other": {}
+},
+"0013431": {
+"IndicadorNome": "Produto interno bruto dados encadeados em volume (B.1*g) (Taxa de variação homóloga - Base 2021 - %); Trimestral - INE, Contas nacionais trimestrais",
+"UnidadeMedida": "Percentagem (%)",
+"Potencia10": "0",
+"Periodic": "Trimestral",
+"other": {}
+},
+"0012653": {
+"IndicadorNome": "Ganho médio mensal (€) por Localização geográfica (NUTS - 2024) e Nível de educação; Anual - MTSSS/GEP, Quadros de pessoal",
+"UnidadeMedida": "Euro (€)",
+"Potencia10": "0",
+"Periodic": "Anual",
+"other": {
+"3:T": "Total"
+}
+},
+"0012234": {
+"IndicadorNome": "Valor mediano das vendas de alojamentos familiares nos últimos 12 meses (Metodologia 2022 - €/ m²) por Localização geográfica (NUTS - 2024) e Categoria do alojamento familiar; Trimestral - INE, Estatísticas de preços da habitação ao nível local (Metodologia 2022)",
+"UnidadeMedida": "Euro/ Metro quadrado (€/ m²)",
+"Potencia10": "0",
+"Periodic": "Trimestral",
+"other": {}
+},
+"0012248": {
+"IndicadorNome": "Valor mediano de avaliação bancária (€/ m²) por Localização geográfica (Município - 2024) e Tipo de construção; Mensal - INE, Inquérito à avaliação bancária na habitação",
+"UnidadeMedida": "Euro/ Metro quadrado (€/ m²)",
+"Potencia10": "0",
+"Periodic": "Mensal",
+"other": {
+"3:T": "Total"
+}
+},
+"0014696": {
+"IndicadorNome": "Valor mediano das rendas de novos contratos de arrendamento de alojamentos familiares nos últimos 12 meses (Metodologia 2026 - €/ m²) por Localização geográfica (NUTS - 2024); Trimestral - INE, Estatísticas de Rendas da Habitação ao nível local",
+"UnidadeMedida": "Euro/ Metro quadrado (€/ m²)",
+"Potencia10": "0",
+"Periodic": "Trimestral",
+"other": {}
+},
+"0012088": {
+"IndicadorNome": "Dormidas (N.º) nos estabelecimentos de alojamento turístico por Localização geográfica (NUTS - 2024) e Segmento (alojamento turístico); Mensal - INE, Inquérito à permanência de hóspedes na hotelaria e outros alojamentos",
+"UnidadeMedida": "Número (N.º)",
+"Potencia10": "0",
+"Periodic": "Mensal",
+"other": {
+"3:T": "Total"
+}
+},
+"0012089": {
+"IndicadorNome": "Hóspedes (N.º) nos estabelecimentos de alojamento turístico por Localização geográfica (NUTS - 2024) e Segmento (alojamento turístico); Mensal - INE, Inquérito à permanência de hóspedes na hotelaria e outros alojamentos",
+"UnidadeMedida": "Número (N.º)",
+"Potencia10": "0",
+"Periodic": "Mensal",
+"other": {
+"3:T": "Total"
+}
+},
+"0012909": {
+"IndicadorNome": "Índice de envelhecimento (N.º) por Local de residência (NUTS - 2024); Anual - INE, Estimativas anuais da população residente",
+"UnidadeMedida": "Número (N.º)",
+"Potencia10": "0",
+"Periodic": "Anual",
+"other": {}
+},
+"0013189": {
+"IndicadorNome": "Densidade populacional (N.º/ km²) por Local de residência (NUTS - 2024); Anual - INE, Estimativas anuais da população residente",
+"UnidadeMedida": "Número/ Quilómetro quadrado (N.º/ km²)",
+"Potencia10": "0",
+"Periodic": "Anual",
+"other": {}
+},
+"0013044": {
+"IndicadorNome": "Taxa bruta de natalidade (‰) por Local de residência (NUTS - 2024); Anual - INE, Indicadores demográficos",
+"UnidadeMedida": "Permilagem (‰)",
+"Potencia10": "0",
+"Periodic": "Anual",
+"other": {}
+},
+"0012260": {
+"IndicadorNome": "Taxa de criminalidade (‰) por Localização geográfica (NUTS - 2024) e Categoria de crime; Anual - Direcção-Geral da Política de Justiça",
+"UnidadeMedida": "Permilagem (‰)",
+"Potencia10": "0",
+"Periodic": "Anual",
+"other": {
+"3:T": "Total"
+}
+},
+"0012244": {
+"IndicadorNome": "Constituição de pessoas coletivas e entidades equiparadas (N.º) por Localização geográfica (NUTS - 2024) e Atividade económica (CAE Rev. 3); Mensal - DGPJ - Direção Geral da Política da Justiça, Constituição e dissolução de pessoas coletivas e entidades equiparadas",
+"UnidadeMedida": "Número (N.º)",
+"Potencia10": "0",
+"Periodic": "Mensal",
+"other": {
+"3:TOT": "Total"
+}
+},
+"0012173": {
+"IndicadorNome": "Taxa de desemprego (Série 2021 - %) por Local de residência (NUTS - 2024) e Sexo; Anual - INE, Inquérito ao emprego (Série - 2021)",
+"UnidadeMedida": "Percentagem (%)",
+"Potencia10": "0",
+"Periodic": "Anual",
+"other": {
+"3:T": "HM"
+}
+},
+"12509268": {
+"IndicadorNome": "Balanças corrente e de capital: saldo"
+},
+"12509543": {
+"IndicadorNome": "Balança de bens: saldo"
+},
+"12512877": {
+"IndicadorNome": "Balança corrente: saldo corrigido de sazonalidade e calendário"
+},
+"12519807": {
+"IndicadorNome": "Taxa de juro (TAA) de novos depósitos a prazo dos particulares"
+},
+"12533735": {
+"IndicadorNome": "Taxa de juro (TAA) de novas operações de empréstimos à habitação"
+},
+"12561506": {
+"IndicadorNome": "Dívida das administrações públicas - trimestral"
+},
+"12561507": {
+"IndicadorNome": "Dívida das administrações públicas em % do PIB - trimestral"
+},
+"13168436": {
+"IndicadorNome": "Euribor a 3 meses - média mensal"
+},
+"13168437": {
+"IndicadorNome": "Euribor a 1 ano - média mensal"
+},
+"13168438": {
+"IndicadorNome": "Euribor a 6 meses - média mensal"
+},
+"13168439": {
+"IndicadorNome": "Euribor a 1 mês - média mensal"
+},
+"une_rt_m": {
+"IndicadorNome": "Unemployment by sex and age - monthly data"
+},
+"prc_hicp_minr": {
+"IndicadorNome": "Harmonised index of consumer prices (HICP) - ECOICOP ver.2 - indices and rates of change, monthly data"
+},
+"tec00114": {
+"IndicadorNome": "GDP per capita in PPS"
+},
+"sdg_17_40": {
+"IndicadorNome": "General government gross debt"
+}
+}

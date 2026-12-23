@@ -1,0 +1,156 @@
+[
+ {
+  "IndicadorCod": "0012918",
+  "IndicadorNome": "População residente (N.º) por Local de residência (NUTS - 2024), Sexo e Grupo etário; Anual - INE, Estimativas anuais da população residente",
+  "Periodic": "Anual",
+  "PrimeiroPeriodo": "2021",
+  "UltimoPeriodo": "2025",
+  "UnidadeMedida": "Número (N.º)",
+  "Potencia10": "0",
+  "PrecisaoDecimal": "0",
+  "Lingua": "PT",
+  "DataUltimaAtualizacao": "2026-06-22",
+  "DataExtracao": "2026-12-23T16:35:06.190Z",
+  "Dimensoes": {
+   "Descricao_Dim": [
+    {
+     "dim_num": "1",
+     "abrv": "Período de referência dos dados"
+    },
+    {
+     "dim_num": "2",
+     "abrv": "Local de residência (NUTS - 2024)"
+    },
+    {
+     "dim_num": "3",
+     "abrv": "Sexo"
+    },
+    {
+     "dim_num": "4",
+     "abrv": "Grupo etário"
+    }
+   ],
+   "Categoria_Dim": [
+    {
+     "Dim_Num1_S7A2021": [
+      {
+       "dim_num": "1",
+       "cat_id": "S7A2021",
+       "categ_cod": "S7A2021",
+       "categ_dsg": "2021",
+       "categ_ord": "20210101",
+       "categ_nivel": "1"
+      }
+     ],
+     "Dim_Num1_S7A2022": [
+      {
+       "dim_num": "1",
+       "cat_id": "S7A2022",
+       "categ_cod": "S7A2022",
+       "categ_dsg": "2022",
+       "categ_ord": "20220101",
+       "categ_nivel": "1"
+      }
+     ],
+     "Dim_Num1_S7A2023": [
+      {
+       "dim_num": "1",
+       "cat_id": "S7A2023",
+       "categ_cod": "S7A2023",
+       "categ_dsg": "2023",
+       "categ_ord": "20230101",
+       "categ_nivel": "1"
+      }
+     ],
+     "Dim_Num1_S7A2024": [
+      {
+       "dim_num": "1",
+       "cat_id": "S7A2024",
+       "categ_cod": "S7A2024",
+       "categ_dsg": "2024",
+       "categ_ord": "20240101",
+       "categ_nivel": "1"
+      }
+     ],
+     "Dim_Num1_S7A2025": [
+      {
+       "dim_num": "1",
+       "cat_id": "S7A2025",
+       "categ_cod": "S7A2025",
+       "categ_dsg": "2025",
+       "categ_ord": "20250101",
+       "categ_nivel": "1"
+      }
+     ],
+     "Dim_Num2_PT": [
+      {
+       "dim_num": "2",
+       "cat_id": "PT",
+       "categ_cod": "PT",
+       "categ_dsg": "Portugal",
+       "categ_ord": "1",
+       "categ_nivel": "1"
+      }
+     ],
+     "Dim_Num2_1120303": [
+      {
+       "dim_num": "2",
+       "cat_id": "1120303",
+       "categ_cod": "1120303",
+       "categ_dsg": "Braga",
+       "categ_ord": "318",
+       "categ_nivel": "5"
+      }
+     ],
+     "Dim_Num2_11A1312": [
+      {
+       "dim_num": "2",
+       "cat_id": "11A1312",
+       "categ_cod": "11A1312",
+       "categ_dsg": "Porto",
+       "categ_ord": "721",
+       "categ_nivel": "5"
+      }
+     ],
+     "Dim_Num2_15": [
+      {
+       "dim_num": "2",
+       "cat_id": "15",
+       "categ_cod": "15",
+       "categ_dsg": "Algarve",
+       "categ_ord": "3394",
+       "categ_nivel": "3"
+      }
+     ],
+     "Dim_Num2_150": [
+      {
+       "dim_num": "2",
+       "cat_id": "150",
+       "categ_cod": "150",
+       "categ_dsg": "Algarve",
+       "categ_ord": "3395",
+       "categ_nivel": "4"
+      }
+     ],
+     "Dim_Num2_1500806": [
+      {
+       "dim_num": "2",
+       "cat_id": "1500806",
+       "categ_cod": "1500806",
+       "categ_dsg": "Lagoa",
+       "categ_ord": "3423",
+       "categ_nivel": "5"
+      }
+     ]
+    }
+   ]
+  },
+  "Sucesso": {
+   "Verdadeiro": [
+    {
+     "Msg": "OK"
+    }
+   ]
+  }
+ }
+]

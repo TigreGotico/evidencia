@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 import requests
 
 from evidencia.observability import SOURCE_ERRORS, SOURCE_FAULTS, SOURCE_FETCHES, SOURCE_PAUSES
-from evidencia.sources.errors import SourceFault, SourceUnavailable
+from evidencia.sources.errors import Refused, SourceFault, SourceUnavailable
 
 if TYPE_CHECKING:
     from evidencia.sources.base import RemoteSource
@@ -82,6 +82,8 @@ class Breaker:
             # a requests error is also an OSError, so the requests errors that are not of the service go first
             of_service = isinstance(error, (SourceUnavailable, requests.ConnectionError, requests.Timeout, RuntimeError)) \
                 or isinstance(error, OSError) and not isinstance(error, requests.RequestException)
+        # a request that was not sent says nothing about the service
+        of_service = of_service and not isinstance(error, Refused)
         SOURCE_FETCHES.labels(self.source.name).inc()
         with self._lock:
             self._fetches += 1

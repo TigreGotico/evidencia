@@ -6,20 +6,27 @@ from unblock_requests import CloudflareSession
 from evidencia.index import Embed
 from evidencia.sources.arquivo_pt import ArquivoPt
 from evidencia.sources.base import Document, RemoteSource, Source
+from evidencia.sources.bpstat import Bpstat
 from evidencia.sources.carris import CarrisMetropolitana
 from evidencia.sources.catalogues import (AguedaDados, CascaisDados, Ckan, DadosGov, Opendatasoft, PortoDados,
                                           SnsTransparencia)
 from evidencia.sources.dgeg import Dgeg
 from evidencia.sources.dicionario_aberto import DicionarioAberto
 from evidencia.sources.dns_pt import DnsPt
+from evidencia.sources.ecb import Ecb
 from evidencia.sources.errors import SourceFault, SourceUnavailable
+from evidencia.sources.eurostat import Eurostat
+from evidencia.sources.eredes import ERedes
 from evidencia.sources.geoapi_pt import GeoApiPt
 from evidencia.sources.gleif import Gleif
 from evidencia.sources.gov_pt import GovPt
 from evidencia.sources.iefp import Iefp
+from evidencia.sources.igcp import Igcp
+from evidencia.sources.ine import Ine
 from evidencia.sources.ipma import Ipma
 from evidencia.sources.mediawiki import MediaWiki, Wikipedia, Wikisource, Wiktionary
 from evidencia.sources.nif import valid_nif
+from evidencia.sources.ren import Ren
 from evidencia.sources.rss import Rss, RtpNoticias
 from evidencia.sources.text import tails
 from evidencia.sources.vies import Vies
@@ -29,7 +36,9 @@ from evidencia.sources.wikidata import Wikidata
 CATALOG: dict[str, type[RemoteSource]] = {cls.name: cls for cls in
                                           (Wikipedia, Wikisource, Wiktionary, Wikidata, DicionarioAberto, ArquivoPt,
                                            GovPt, GeoApiPt, Ipma, DadosGov, Vies, Gleif, DnsPt, Dgeg, CarrisMetropolitana, RtpNoticias,
-                                           CascaisDados, AguedaDados, PortoDados, SnsTransparencia, Iefp)}
+                                           CascaisDados, AguedaDados, PortoDados, SnsTransparencia, Iefp,
+                                           Ine, Bpstat, Ecb, Ren, Eurostat,
+                                           ERedes, Igcp)}
 
 
 def build_sources(names: list[str], user_agent: str, stopwords: frozenset[str], lang: str, timeout: float,
