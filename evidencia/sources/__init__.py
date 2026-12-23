@@ -16,6 +16,7 @@ from evidencia.sources.errors import SourceFault, SourceUnavailable
 from evidencia.sources.geoapi_pt import GeoApiPt
 from evidencia.sources.gleif import Gleif
 from evidencia.sources.gov_pt import GovPt
+from evidencia.sources.gtfs import FEEDS, Gtfs
 from evidencia.sources.iefp import Iefp
 from evidencia.sources.ipma import Ipma
 from evidencia.sources.mediawiki import MediaWiki, Wikipedia, Wikisource, Wiktionary
@@ -30,14 +31,16 @@ CATALOG: dict[str, type[RemoteSource]] = {cls.name: cls for cls in
                                           (Wikipedia, Wikisource, Wiktionary, Wikidata, DicionarioAberto, ArquivoPt,
                                            GovPt, GeoApiPt, Ipma, DadosGov, Vies, Gleif, DnsPt, Dgeg, CarrisMetropolitana, RtpNoticias,
                                            CascaisDados, AguedaDados, PortoDados, SnsTransparencia, Iefp)}
+CATALOG.update({cls.name: cls for cls in FEEDS})
 
 
 def build_sources(names: list[str], user_agent: str, stopwords: frozenset[str], lang: str, timeout: float,
                   embed: Embed | None = None, *, transport: str | None = None, flaresolverr_url: str | None = None,
-                  browserless_url: str | None = None) -> dict[str, RemoteSource]:
+                  browserless_url: str | None = None, data_dir: str | None = None) -> dict[str, RemoteSource]:
     """The named sources, sharing one session. It sends each request with the TLS handshake of a browser, and
     with ``flaresolverr_url`` it sends a GET that a site refuses again through FlareSolverr. It never answers from
-    an archived copy, because a passage must say what the source says now."""
+    an archived copy, because a passage must say what the source says now. A GTFS source keeps its feed in
+    ``data_dir``."""
     unknown = set(names) - set(CATALOG)
     if unknown:
         raise ValueError(f"unknown sources {sorted(unknown)}; known: {sorted(CATALOG)}")
@@ -48,4 +51,9 @@ def build_sources(names: list[str], user_agent: str, stopwords: frozenset[str], 
                              # curl reads a whole reply before the source sees it, so curl stops at the largest cap
                              curl_options={CurlOpt.MAXFILESIZE_LARGE: max(CATALOG[n].max_bytes for n in names or CATALOG)})
     http.headers["User-Agent"] = user_agent
-    return {name: CATALOG[name](http, stopwords, lang, timeout, embed) for name in names}
+    sources = {name: CATALOG[name](http, stopwords, lang, timeout, embed) for name in names}
+    for source in sources.values():
+        if isinstance(source, Gtfs):
+            source.data_dir = data_dir
+            source.preload()
+    return sources

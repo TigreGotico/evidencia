@@ -47,7 +47,7 @@ An unknown key stops the service when it starts, with an error that names the ke
 | `api_key` | none | Bearer token that every `/v1` call must send. An empty string is an error: leave the key out to run without a token |
 | `allow_url_ingest` | `false` | Lets clients make the service fetch a URL. Refer to [Documents](documents.md) |
 | `max_document_bytes` | `20000000` | Largest document accepted, in bytes |
-| `data_dir` | none | Folder that keeps the collections across restarts. Without it, collections are in memory. Refer to [Documents](documents.md) |
+| `data_dir` | none | Folder that keeps the collections across restarts, and the zips of the [timetable sources](sources.md#timetables-gtfs). Without it, collections are in memory. Refer to [Documents](documents.md) |
 | `embedding_model` | none | A model2vec model for hybrid retrieval, for example `minishlab/potion-multilingual-128M`. Without it, retrieval is BM25 only. Needs the `hybrid` extra |
 | `embedder` | none | A text embeddings plugin for hybrid retrieval, instead of `embedding_model`, for example `ovos-m2v-embeddings-plugin`. Refer to [Documents](documents.md#embedding-plugins) |
 | `embedder_config` | `{}` | Settings for the `embedder` plugin |
@@ -56,7 +56,7 @@ An unknown key stops the service when it starts, with an error that names the ke
 | `dedupe_threshold` | none | Drops a candidate whose embedding has this cosine similarity, or more, to an earlier candidate. More than 0 and not more than 1. Needs `embedding_model` or `embedder` |
 | `sources` | `[]` | Public sources that a request can name. Refer to [Public sources](sources.md) |
 | `user_agent` | `evidencia/<version> (https://github.com/TigreGotico/evidencia)` | User-Agent sent to the public sources. Add your contact information |
-| `source_timeout` | `10` | Seconds to wait for each request to a public source |
+| `source_timeout` | `10` | Seconds to wait for each request to a public source. A [timetable download](sources.md#timetables-gtfs) has at least 60 |
 | `transport` | none | How requests to the public sources are sent: `curl_cffi`, `requests`, `flaresolverr` or `browserless`. Without it, curl_cffi. Refer to [Public sources](sources.md#sites-that-refuse-a-client) |
 | `flaresolverr_url` | none | A FlareSolverr server. A GET that a site refuses is sent again through it |
 | `browserless_url` | none | A browserless server, for `transport = "browserless"` |

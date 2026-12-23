@@ -1,8 +1,8 @@
-<!-- agent-hint: Backed by evidencia/sources/ (CATALOG, RemoteSource, MediaWiki, Wikidata, DicionarioAberto, ArquivoPt, GovPt, GeoApiPt, Ipma, DadosGov, Vies, Gleif, DnsPt, Dgeg, CarrisMetropolitana, Rss, RtpNoticias, Ckan, CascaisDados, AguedaDados, PortoDados, Opendatasoft, SnsTransparencia, Iefp, tails, valid_nif, build_sources and its CloudflareSession from unblock_requests) and Evidencia.targets/_search in evidencia/pipeline.py. Licence and terms statements were read from each service (probe captures in knowledge/wiki/audits/kev-rag/probes/); never soften the Arquivo.pt non-commercial terms. gov.pt, geoapi.pt, ipma, dados.gov.pt, vies, dns.pt, dgeg, carris-metropolitana, rtp-noticias, the four municipal and SNS catalogues and iefp have commercial = False because no reuse licence for them was read, not because a licence forbids it; keep that wording. The GLEIF CC0 statement is from https://www.gleif.org/en/meta/lei-data-terms-of-use. The gov.pt search is the portal's own front-end endpoint with no published contract; the live captures are in knowledge/wiki/audits/kev-rag/evidencia/live-gov/ and wave3/. The IEFP search is the job search page of iefponline.iefp.pt, read as HTML in ISO-8859-1; it has no published contract either. The source table must match CATALOG. -->
+<!-- agent-hint: Backed by evidencia/sources/ (CATALOG, RemoteSource, MediaWiki, Wikidata, DicionarioAberto, ArquivoPt, GovPt, GeoApiPt, Ipma, DadosGov, Vies, Gleif, DnsPt, Dgeg, CarrisMetropolitana, Rss, RtpNoticias, Ckan, CascaisDados, AguedaDados, PortoDados, Opendatasoft, SnsTransparencia, Iefp, Gtfs, FEEDS and feed in sources/gtfs.py, tails, valid_nif, build_sources and its CloudflareSession from unblock_requests) and Evidencia.targets/_search in evidencia/pipeline.py. Licence and terms statements were read from each service (probe captures in knowledge/wiki/audits/kev-rag/probes/); never soften the Arquivo.pt non-commercial terms. gov.pt, geoapi.pt, ipma, dados.gov.pt, vies, dns.pt, dgeg, carris-metropolitana, rtp-noticias, the four municipal and SNS catalogues and iefp have commercial = False because no reuse licence for them was read, not because a licence forbids it; keep that wording. The GLEIF CC0 statement is from https://www.gleif.org/en/meta/lei-data-terms-of-use. The gov.pt search is the portal's own front-end endpoint with no published contract; the live captures are in knowledge/wiki/audits/kev-rag/evidencia/live-gov/ and wave3/. The IEFP search is the job search page of iefponline.iefp.pt, read as HTML in ISO-8859-1; it has no published contract either. The source table must match CATALOG; the GTFS operators share one row there and have their own table. GTFS licences: CC BY for Metro de Lisboa (dados.gov.pt says cc-by; metrolisboa.pt/dados-abertos says 'Mais se informa que a licença utilizada é a CC4.0.'), CC0 for STCP (dadosabertos.cm-porto.pt); the others name none, TCB included (its open data page describes CC BY 4.0 in general terms and names no licence for the feed). Question parsing is in sources/gtfs_question.py: a question that the source cannot honour (day, time, destination, line) gets a passage that says so or no passage. -->
 
 # Public sources
 
-evidencia can search twenty-one public services at question time, next to your own collections or instead of them. Six are open knowledge bases. Fifteen give data about Portuguese public services, places, companies, domains, weather, the sea, earthquakes, fuel prices, buses, job offers, news and open datasets. Their passages go through the same gates as your documents. Each passage keeps a link to the page that it came from.
+evidencia can search public services at question time, next to your own collections or instead of them. Some are open knowledge bases. The others give data about Portuguese public services, places, companies, domains, weather, the sea, earthquakes, fuel prices, buses, transport timetables, job offers, news and open datasets. Their passages go through the same gates as your documents. Each passage keeps a link to the page that it came from.
 
 No source needs an API key.
 
@@ -31,6 +31,7 @@ No source needs an API key.
 | `dadosabertos.cm-porto.pt` | [Dados Abertos Porto](https://dadosabertos.cm-porto.pt) | Open datasets of the municipality of Porto | Each dataset has its own licence | Not cleared for the catalogue. Each passage names the licence of its dataset |
 | `transparencia.sns.gov.pt` | [SNS Transparência](https://transparencia.sns.gov.pt) | Datasets of the national health service, such as emergency visits or waiting times, with their publisher and number of records | Each dataset has its own licence | Not cleared for the catalogue. Each passage names the licence of its dataset |
 | `iefp` | [IEFP - Ofertas de emprego](https://iefponline.iefp.pt) | Job offers of the public employment service: the job, the municipality, the schedule, the contract and the required education | IEFP terms | Not cleared. No reuse licence is stated |
+| `cp`, `metro-lisboa` and other operators | [Timetables (GTFS)](#timetables-gtfs) | Scheduled departures, lines and stops of Portuguese transport operators | Per operator | Only the operators with a Creative Commons licence |
 
 `GET /v1/sources` returns this table, with a field that says which sources the service has enabled.
 
@@ -126,6 +127,82 @@ A challenge page is the choice of the site. Read the terms of a site before you 
 
 evidencia never answers from an archived copy of a page, because a passage must give the current text of the source. A challenge that no solver passes makes the source fail, as in the next section.
 
+## Timetables (GTFS)
+
+A GTFS source reads the timetable that a transport operator publishes as a static GTFS zip. It answers:
+
+- the next departures from a stop, also to a destination: "Quando é o próximo comboio de Santa Apolónia para o Porto?", "de Faro a Tavira"
+- the lines that serve a stop: "Que linhas passam no Marquês de Pombal?"
+- the stops of a line: "Quais são as paragens da linha 728?"
+- the first and last service of a line or a stop, also to a destination. Eight directions are described; with more, one passage gives the first and last service of all of them
+- whether a line or an operator runs today: "A linha verde funciona hoje?"
+
+**The times are scheduled times.** Each passage says "horário programado". evidencia does not read GTFS-Realtime, so a delay, a cancellation or a strike does not show.
+
+### Operators
+
+| Name | Operator | Licence | Attribution | Zip cap |
+| --- | --- | --- | --- | --- |
+| `cp` | [CP](https://www.cp.pt) trains | None named | Comboios de Portugal | 8 MB |
+| `metro-lisboa` | [Metro de Lisboa](https://www.metrolisboa.pt) | CC BY | Metropolitano de Lisboa | 8 MB |
+| `carris` | [Carris](https://www.carris.pt), Lisbon city | None named | Carris | 100 MB |
+| `carris-metropolitana` | [Carris Metropolitana](https://carrismetropolitana.pt): served by [that source](#the-sources), from its API, with lines and alerts and no times | No GTFS | | |
+| `stcp` | [STCP](https://www.stcp.pt), Porto buses | CC0 1.0 | STCP | 20 MB |
+| `metro-porto` | [Metro do Porto](https://www.metrodoporto.pt) | None named | Metro do Porto | 8 MB |
+| `fertagus` | [Fertagus](https://www.fertagus.pt) trains | None named | Fertagus | 8 MB |
+| `mts` | [Metro Transportes do Sul](https://www.mts.pt) | None named | Metro Transportes do Sul | 8 MB |
+| `ttsl` | [Transtejo Soflusa](https://ttsl.pt) boats | None named | Transtejo Soflusa | 8 MB |
+| `tub` | [TUB](https://www.tub.pt), Braga | None named | Transportes Urbanos de Braga | 8 MB |
+| `smtuc` | [SMTUC](https://www.smtuc.pt), Coimbra | None named | Município de Coimbra | 20 MB |
+| `tcb` | [TCB](https://tcbarreiro.pt), Barreiro | None named | TCB | 8 MB |
+| `horarios-do-funchal` | [Horários do Funchal](https://www.horariosdofunchal.pt) | None named | Horários do Funchal | 20 MB |
+| `siga` | [Rede SIGA](https://siga.madeira.gov.pt), Madeira | None named | Rede SIGA | 60 MB |
+| `mobicascais` | [MobiCascais](https://mobi.cascais.pt), Cascais buses (mirror) | None named | MobiCascais | 8 MB |
+| `vamus` | [Vamus Algarve](https://vamus.pt) buses (mirror) | None named | Vamus Algarve | 8 MB |
+| `a-onda` | [A Onda](https://aonda.pt/), Lagos (mirror) | None named | A Onda (Lagos) | 8 MB |
+| `vai-e-vem` | [Vai e Vem](https://vamusalgarve.pt/#/pt/portimao/notices), Portimão (mirror) | None named | Vai e Vem (Portimão) | 8 MB |
+| `giro` | [GIRO](https://vamusalgarve.pt/#/pt/albufeira/schedules), Albufeira (mirror) | None named | GIRO (Albufeira) | 8 MB |
+| `proximo-faro` | [Próximo](https://www.proximo.pt/pt/), Faro (mirror) | None named | Próximo (Faro) | 8 MB |
+| `apanha-me` | Apanha-me!, Loulé (mirror) | None named | Apanha-me! (Loulé) | 8 MB |
+| `circuito-olhao` | Circuito Olhão (mirror, not official) | None named | Circuito Olhão | 8 MB |
+| `sobe-e-desce` | Sobe e Desce, Tavira (mirror, not official) | None named | Sobe e Desce (Tavira) | 8 MB |
+
+The title of each passage carries the attribution, and its `url` is the site of the operator. Only the operators with a Creative Commons licence are marked as cleared for commercial use. The feeds of `stcp` and `metro-porto` are the last zip of their dataset on the Porto open data portal. A feed that has ended gives no departure: its passage says on which date the published timetable expired, and cites the operator's own page of times.
+
+MobiCascais, Vamus Algarve and the Algarve town services publish their feeds only as Google Drive links, which are not stable. evidencia reads the copy that the [Mobility Database](https://mobilitydatabase.org) hosts, which is a mirror; the operator is the source. The mirrored copies for Rodoviária do Lis and RMTEJO have one stop and are expired, so those operators are not registered. The Mobility Database marks the feeds of Circuito Olhão and Sobe e Desce as not official. The feeds of Vai e Vem, GIRO and Próximo are valid from 1 January 2027: before that day their passages give that date and no departures of the present day.
+
+A feed can be published before its first day. evidencia keeps the copy that it holds until the new one starts. With no earlier copy, as on a first run, the passages say from when the timetable is valid, and the departures of today can be missing.
+
+For `cp`, a question can name a train service as people say it: Alfa Pendular (`AP`), Intercidades (`IC`), Regional (`R`), InterRegional (`IR`) and Urbano (`U`). "Próximo Alfa Pendular para o Porto" gives the next departures of that service only, each with its station of origin.
+
+### How a timetable is read
+
+A source is asked only about a question that asks for a timetable: the next or the first departures, at what time, which lines, the stops of a line, whether there is a train to somewhere, or a journey "de A a B". A transport word and a stop name are not enough, and a question about a strike, a price or history gets no passage. A question that names a vehicle the operator does not have, such as "barco" for a bus company, gets no passage unless it names the operator.
+
+Stop names match without accents and capitals, and "estação", "apeadeiro" and "paragem" are ignored. A part of a name matches too: "Santa Apolónia" finds Lisboa Santa Apolonia. A stop named by a common word, such as Parque or Hospital, needs "estação" or "paragem" before it, or the name of the operator. When several stops match equally, the passage lists them and gives no time. With a line, evidencia takes the stops of that name that the line serves, and answers for each one by its name. A line that serves none of them is said, with their names. Stops with the same name are one stop. A departure to a destination is a direct one: evidencia does not plan a journey with a change.
+
+The source does not answer a different question from the one asked:
+
+- Days and hours are honoured: "amanhã", "depois de amanhã", "no fim de semana", "no sábado às 18h", "antes das 9h", a date, or a fixed holiday such as "no Natal". A question about the past, or with a day or an hour that evidencia cannot read, such as "na Páscoa", gets no passage.
+- A destination that is not a stop of the operator, or that no trip reaches directly, is said in the passage.
+- A list that is empty because of a line or a train service names it.
+
+Times are in the time zone of the feed, which is Lisbon, Madeira or the Azores. A holiday of the timetable is known only from the exceptions in `calendar_dates.txt` of the feed. A feed with `frequencies.txt` or another time zone is refused as a fault. A call that the feed marks as without pickup or drop-off is not offered.
+
+No question waits for a download. The first question for an operator starts the download and the build of its index in the background, and the source is `unavailable`, with "a carregar horários" in the log, until the index is ready. That wait does not pause the source. A program that asks one question and exits gets no timetable. evidencia keeps the index for one day, or less when the feed ends sooner, builds the next one in the background while the old one answers, and keeps the documents of one question for one minute. A build that fails is tried again after 60 seconds, and the source keeps the index it has. With `data_dir`, the zip is kept in `<data_dir>/gtfs`: the service starts to build from it when it starts, and downloads it again only when the server says that it changed. A cached file that cannot be used is downloaded again, and a data directory that cannot be written only logs a warning.
+
+Each operator also has a cap on what its zip unpacks to: 100 MB, or more for Carris, STCP and Rede SIGA. Most feeds build in less than 5 seconds. Carris takes about 30 seconds.
+
+`python scripts/gtfs_index.py cp` builds one index and prints its size, time and memory.
+
+### Add a feed
+
+Add one line to `FEEDS` in `evidencia/sources/gtfs.py`, with the name, the operator, the zip URL, the licence and the site, and a row to the table above:
+
+```python
+feed("tub", "TUB", "https://www.tub.pt/developer/gtfs/feed/tub.zip", NO_LICENCE, "https://www.tub.pt"),
+```
+
 ## When a source fails
 
 A source that does not complete a request in `source_timeout` seconds (default 10), or that returns an error, adds no passages. evidencia tries it again in the next round. The other sources and the collection still answer. The response names the failed source:
@@ -155,6 +232,7 @@ The licence of a source applies to the text that you show from it:
 - An answer that copies text from a CC BY-SA source carries the share-alike terms.
 - Do not use `arquivo.pt` in a commercial product. Its terms forbid commercial use.
 - evidencia does not clear `gov.pt`, `geoapi.pt`, `ipma`, `dados.gov.pt`, `vies`, `dns.pt`, `dgeg`, `carris-metropolitana`, `rtp-noticias`, `dadosabertos.cascais.pt`, `dadosabertos.cm-agueda.pt`, `dadosabertos.cm-porto.pt`, `transparencia.sns.gov.pt` or `iefp` for commercial use. Read the terms of each service before you use it in a product. For the catalogues, the licence of each dataset applies to the data in it.
+- Name the operator of a timetable, which the title of its passages does. evidencia clears only the timetables with a Creative Commons licence for commercial use.
 
 ---
 [← Documents](documents.md) · [Home](index.md) · [Agents →](agents.md)

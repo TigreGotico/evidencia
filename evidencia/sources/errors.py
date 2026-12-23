@@ -16,6 +16,10 @@ class SourceFault(SourceUnavailable):
     reported = False        # counted and logged; readers of one fetch receive one error
 
 
+class SourceLoading(SourceUnavailable):
+    """The source is not ready to answer yet: neither a failure of the service nor a fault."""
+
+
 # the service cannot be reached, or the text to or from it cannot be encoded or decoded. RuntimeError: a challenge or a
 # solver that failed
 OUTAGE = (SourceUnavailable, requests.RequestException, OSError, RuntimeError, json.JSONDecodeError, UnicodeError,
