@@ -15,9 +15,9 @@ import evidencia.index
 from conftest import DOC, StubChat, StubDecision
 from evidencia import Config, Evidencia, HttpDecision
 from evidencia.index import Collection
+from evidencia.store import Store
 from test_api import client_for
 from test_embedding_index import OTHER
-from test_vector_db import with_db
 
 ISSUE = "https://github.com/TigreGotico/evidencia/issues/"
 
@@ -51,22 +51,24 @@ def test_an_answer_that_cites_the_supporting_passage_is_returned(make_engine):
 
 def similar_in_order(texts):
     """A passage that ends in a higher number is less similar to the query, which ends in none."""
-    angles = np.array([0.005 * int(t.split()[-1]) if t[-1].isdigit() else 0.0 for t in texts], dtype=np.float32)
+    angles = np.array([0.003 * int(t.split()[-1]) if t[-1].isdigit() else 0.0 for t in texts], dtype=np.float32)
     return np.stack([np.cos(angles), np.sin(angles)], axis=1)
 
 
-@pytest.mark.xfail(strict=True, reason=ISSUE + "25")
-def test_the_best_word_match_that_is_far_in_meaning_is_found_in_a_large_collection():
-    # the best word match is the least similar of 300; 20 weaker word matches are among the 200 most similar
-    best = "capital capital capital registo 299"
-    lines = [f"{'capital' if 150 <= i < 170 else 'rio'} registo {i}" for i in range(299)] + [best]
+def test_the_best_word_match_that_is_far_in_meaning_is_found_in_a_large_collection(tmp_path):
+    # The best word match is the least similar of 1,000. Fused over every passage it ranks 6th. With the similarity
+    # ranking cut anywhere from 140 to 999 passages, 10 weaker word matches among the 140 most similar push it out of
+    # the first 10. The 15 stronger word matches are too far in meaning to pass it either way.
+    best = "capital capital capital registo 999"
+    words = dict.fromkeys(range(130, 140), "capital rio rio") | dict.fromkeys(range(984, 999), "capital capital rio")
+    lines = [f"{words.get(i, 'rio rio rio')} registo {i}" for i in range(999)] + [best]
     memory = Collection("geo", embed=similar_in_order)
-    stored, _, _ = with_db(similar_in_order)
+    memory.add("\n\n".join(lines), "registos.txt")
+    Store(tmp_path, "angles", 2).save(memory)
+    stored = Store(tmp_path, "angles", 2).load(similar_in_order)["geo"]
     for col in (memory, stored):
-        col.add("\n\n".join(lines), "registos.txt")
-    assert len(memory.passages) == len(stored.passages) == 300
-    assert best in [p.text for p in memory.search("capital", 10)]
-    assert best in [p.text for p in stored.search("capital", 10)]
+        assert len(col.passages) == 1000
+        assert best in [p.text for p in col.search("capital", 10)]
 
 
 def bytes_written():

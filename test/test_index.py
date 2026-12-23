@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 import requests
 
@@ -129,3 +130,27 @@ def test_remove_source():
 def test_empty_document_is_rejected():
     with pytest.raises(ValueError):
         Collection("t").add("   \n\n  ", "vazio")
+
+
+@pytest.mark.parametrize("embed", [None, lambda texts: np.ones((len(texts), 1), dtype=np.float32)],
+                         ids=["lexical", "hybrid"])
+def test_a_passage_that_ends_in_a_nul_is_searched_like_any_other(embed):
+    col = Collection("geo", embed=embed)
+    col.add("Lisboa é a capital.", "a")
+    col.add("Faro fica no Algarve.\0", "b")
+    assert [p.source for p in col.search("Lisboa", 1)] == ["a"]
+    assert "Faro fica no Algarve." in [p.text for p in col.search("Algarve", 2)]
+
+
+@pytest.mark.parametrize("content", ["\0", "\0\0\n\n \0 ", b"\0\0"])
+def test_a_document_of_only_nul_characters_is_refused_as_empty(content):
+    col = Collection("geo")
+    with pytest.raises(ValueError, match="nulos: no text found"):
+        col.add(content, "nulos")
+    assert col.passages == []
+
+
+def test_a_nul_inside_a_word_is_removed():
+    col = Collection("geo")
+    col.add("Lis\0boa é a capital.", "a")
+    assert [p.text for p in col.search("Lisboa", 1)] == ["Lisboa é a capital."]

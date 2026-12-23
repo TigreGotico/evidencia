@@ -16,6 +16,8 @@ evidencia writes each collection to one JSON file in that folder, after each cha
 
 A relative `data_dir` is relative to the folder where the service starts.
 
+A data directory that used a vector database is read as is, and its passages are embedded again at the first start. The `vectors` directory and the `instance.id` file in it are not used, and the operator can remove them.
+
 With hybrid retrieval, evidencia also writes the embeddings of each collection to `<name>.vectors.npz`, next to its JSON file. The file names the embedder that made them and the passages they belong to. At start, evidencia loads the stored embeddings and does not embed the passages again. It embeds a collection again when the embedder or its settings changed, or when the file does not match the passages, and then saves the new embeddings for the next start. A key or token in `embedder_config` is not part of the embedder's settings, so a new key does not embed the collections again.
 
 ## Formats
@@ -87,7 +89,7 @@ Set `embedding_model` to turn on hybrid retrieval:
 embedding_model = "minishlab/potion-multilingual-128M"
 ```
 
-evidencia then ranks the passages twice: by BM25, and by the similarity of their embeddings to the question. It adds the two rankings with reciprocal-rank fusion. A passage in rank *r* of one ranking adds `1 / (60 + r)` to its score. Hybrid retrieval finds a passage that has the meaning of the question in other words, for example "população" for "habitantes". Every passage gets a score, so hybrid retrieval always returns candidates when the collection has passages.
+evidencia then ranks the passages twice: by BM25, and by the cosine similarity of their embeddings to the question. The similarity ranking holds every passage of the collection, whatever its size. It adds the two rankings with reciprocal-rank fusion. A passage in rank *r* of one ranking adds `1 / (60 + r)` to its score. Hybrid retrieval finds a passage that has the meaning of the question in other words, for example "população" for "habitantes". Every passage gets a score, so hybrid retrieval always returns candidates when the collection has passages. Passages with equal scores come in the order they were added.
 
 The `hybrid` extra installs model2vec. The model is a static embedding model of about 500 MB. It runs on the CPU and needs no GPU. It downloads to the Hugging Face cache, and it loads when the service starts. A model that cannot load stops the start.
 
@@ -107,31 +109,6 @@ model = "minishlab/potion-multilingual-128M"
 `ovos-m2v-embeddings-plugin` comes with the `ovos-m2v-pipeline` package and runs a model2vec model in the same process. Install the package of the plugin in the same environment as evidencia. At start, evidencia embeds one text with the plugin. A plugin name that is not installed, or a plugin that cannot embed, stops the start. Set `embedder` or `embedding_model`, not both. evidencia sends each document to the plugin as one batch, and it normalises the vectors that come back.
 
 The [gates](gates.md) then decide which passages to use.
-
-### Vector databases
-
-`vector_db` names an embeddings database plugin that keeps the embeddings instead of evidencia's memory and vector files. `vector_db_config` holds its settings:
-
-```toml
-embedding_model = "minishlab/potion-multilingual-128M"
-data_dir = "collections"
-vector_db = "ovos-qdrant-embeddings-plugin"
-```
-
-| Plugin | Package | Default storage |
-| --- | --- | --- |
-| `ovos-chromadb-embeddings-plugin` | `ovos-chromadb-embeddings-plugin` | A folder on disk, or a chromadb server with `host` and `port` |
-| `ovos-qdrant-embeddings-plugin` | `ovos-qdrant-embeddings-plugin` | A folder on disk, or a qdrant server with `host`, `port` and `api_key` |
-
-Without `host` or `path` in `vector_db_config`, the database keeps its files in `<data_dir>/vectors`. Without `data_dir`, set one of them. evidencia sets `vector_size` from the embedder, unless the configuration sets it.
-
-Each collection has its own database collection. Its name comes from the collection name, the embedder and a random id that evidencia writes to `<data_dir>/instance.id` at the first start. A new embedder therefore starts with an empty database collection and never mixes vectors of two models. Two services that share a database server keep their collections apart, also when their `data_dir` has the same path in two containers. A `data_dir` that moves keeps its id and its database collections. Without `data_dir`, the passages do not persist, and each start uses new database collections.
-
-At start, evidencia asks the database which passages it holds, and embeds only the passages that it does not hold. When the database holds more rows than there are passages, evidencia rebuilds the database collection from the rows of its passages, without embedding them again. Such rows come from a write that stopped before evidencia saved the passages.
-
-A question uses the 200 nearest passages from the database, and fuses them with the BM25 ranking. Up to 200 passages, the ranking is the same as with the vectors in memory. In a larger collection, a passage below the 200 nearest gets no embedding score, so the ranking can differ. Dropping a collection drops its database collection.
-
-The JSON files in `data_dir` still hold the passages. BM25 needs them.
 
 ## Near-duplicates
 

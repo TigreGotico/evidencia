@@ -45,3 +45,12 @@ def test_unknown_decision_key_is_a_value_error(tmp_path):
     path.write_text('[decision]\nbakend = "http"\n')
     with pytest.raises(ValueError, match="bakend"):
         Config.load(str(path), env={})
+
+
+@pytest.mark.parametrize("key, value", [("vector_db", '"ovos-qdrant-embeddings-plugin"'),
+                                        ("vector_db_config", '{host = "qdrant.lan"}')])
+def test_a_vector_database_setting_stops_the_start_and_is_named(tmp_path, key, value):
+    path = tmp_path / "evidencia.toml"
+    path.write_text(f'embedding_model = "m"\ndata_dir = "d"\n{key} = {value}\n')
+    with pytest.raises(ValueError, match=f"unknown config keys: \\['{key}'\\]"):
+        Config.load(str(path), env={})
