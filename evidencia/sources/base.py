@@ -13,7 +13,7 @@ import requests
 from evidencia.index import Collection, Embed, Passage
 from evidencia.sources.breaker import Breaker
 from evidencia.sources.cache import CACHE_TTL, SingleFlightCache
-from evidencia.sources.errors import SourceFault, SourceUnavailable, classify
+from evidencia.sources.errors import SourceFault, SourceLoading, SourceUnavailable, classify
 from evidencia.sources.http import MAX_REMOTE_BYTES, decode_json, read
 from evidencia.sources.refresh import LISTS_TTL, Refreshed
 from evidencia.sources.text import NAME, SENTENCE_START, fold, gazetteer
@@ -143,6 +143,8 @@ class RemoteSource:
         start = time.monotonic()
         try:
             docs = self.fetch(question)
+        except SourceLoading:
+            raise       # not a fetch that failed, so it counts towards no pause
         except Exception as e:
             error = classify(self.name, e)
             if isinstance(error, SourceFault):
