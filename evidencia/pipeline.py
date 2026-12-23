@@ -377,7 +377,7 @@ class Evidencia:
                 if sufficient.passed:
                     break
         except DecisionUnavailable as e:
-            if not cfg.fail_open:
+            if not self.config.fail_open:
                 raise
             LOG.warning("decision backend unavailable (%s); answering without gates", e)
             result = self._ungated(question, targets, report, started, cfg)

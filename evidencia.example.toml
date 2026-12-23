@@ -4,6 +4,10 @@
 # the chat model that writes answers: AMALIA-9B, served by the "amalia" service in compose.yml
 generator = "amalia"
 
+# when the decision model is unavailable the service refuses with 503; true answers without gates
+# and marks the response gates: "unavailable" or "partial"
+# fail_open = true
+
 # keep collections when the service restarts
 data_dir = "/collections"
 
