@@ -4,7 +4,7 @@
 covers: the OpenAI vector store search that evidencia serves
 source: evidencia/api.py
 generated: no
-verify: grep -qF '@app.post("/v1/vector_stores/{collection}/search"' evidencia/api.py && grep -qF '`POST /v1/vector_stores/{collection}/search`' docs/vendor-apis.md && ! grep -oE '`[A-Za-z_][A-Za-z0-9_./{}-]*`' docs/vendor-apis.md | tr -d '`' | sort -u | grep -vxE 'filters|ranking_options|rewrite_query|ovos-openai-.*|vector_store_id' | while read -r t; do git grep -qwF -e "$t" . ':!*.md' || echo "$t"; done | grep .
+verify: grep -qF '@app.post("/v1/vector_stores/{collection}/search"' evidencia/api.py && sed '1,/^--[>]$/d' docs/vendor-apis.md | grep -F '`POST /v1/vector_stores/{collection}/search`' >/dev/null && ! sed '1,/^--[>]$/d' docs/vendor-apis.md | grep -oE '`[A-Za-z_][A-Za-z0-9_./{}-]*`' | tr -d '`' | sort -u | grep -vxE 'filters|ranking_options|rewrite_query|ovos-openai-.*|vector_store_id' | while read -r t; do git grep -qwF -e "$t" . ':!*.md' || echo "$t"; done | grep .
 see: api.md
 note: test/test_openai_compat.py runs this route with the official openai SDK
 -->
