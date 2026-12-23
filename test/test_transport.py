@@ -78,7 +78,7 @@ def test_a_post_through_the_session_is_read_in_full(site):
 
 
 def test_a_challenge_without_a_solver_is_source_unavailable_and_never_an_archived_copy(site):
-    with pytest.raises(SourceUnavailable, match="Cloudflare challenge"):
+    with pytest.raises(SourceUnavailable, match=r"^dados\.gov\.pt: "):
         dados(site).search("escolas de Lisboa", 2)
     assert Site.solves == []
 
