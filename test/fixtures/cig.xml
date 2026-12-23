@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>CIG</title>
+	<atom:link href="https://www.cig.gov.pt/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.cig.gov.pt</link>
+	<lastBuildDate>Mon, 21 Dec 2026 15:58:49 +0000</lastBuildDate>
+	<language>pt-PT</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+		<item>
+		<title>CIG divulga Relatório Anual da RNAVVD 2025 e disponibiliza dashboard de indicadores</title>
+		<link>https://www.cig.gov.pt/2026/12/cig-divulga-relatorio-anual-da-rnavvd-2025-e-disponibiliza-dashboard-de-indicadores/</link>
+		
+		<pubDate>Mon, 21 Dec 2026 15:07:57 +0000</pubDate>
+				<category><![CDATA[Notícias]]></category>
+		<guid isPermaLink="false">https://www.cig.gov.pt/?p=40391</guid>
+
+					</item>
+		<item>
+		<title>Mensagem de Boas Festas</title>
+		<link>https://www.cig.gov.pt/2026/12/mensagem-de-boas-festas/</link>
+		
+		<pubDate>Fri, 18 Dec 2026 17:09:32 +0000</pubDate>
+				<category><![CDATA[Campanhas]]></category>
+		<guid isPermaLink="false">https://www.cig.gov.pt/?p=40388</guid>
+
+					</item>
+		<item>
+		<title>CIG promove formação para municípios sobre a integração da perspetiva de género no urbanismo</title>
+		<link>https://www.cig.gov.pt/2026/12/cig-promove-formacao-para-municipios-sobre-a-integracao-da-perspetiva-de-genero-no-urbanismo/</link>
+		
+		<pubDate>Fri, 18 Dec 2026 16:38:17 +0000</pubDate>
+				<category><![CDATA[Notícias]]></category>
+		<guid isPermaLink="false">https://www.cig.gov.pt/?p=40386</guid>
+
+					</item>
+		</channel>
+</rss>

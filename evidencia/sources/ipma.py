@@ -1,12 +1,14 @@
-"""IPMA: forecasts, warnings, earthquakes, sea state and UV index."""
+"""IPMA: forecasts, warnings, earthquakes, sea state, UV index, rural fire risk and shellfish bans."""
 from __future__ import annotations
 
+import csv
+import io
 import re
 from datetime import date, datetime
 
 from evidencia.sources.base import LISBON, Document, RemoteSource
 from evidencia.sources.refresh import refreshed
-from evidencia.sources.text import fold, number, tails
+from evidencia.sources.text import Asks, fold, gazetteer, number, tails
 
 
 WIND = {"N": "norte", "NE": "nordeste", "E": "leste", "SE": "sudeste", "S": "sul", "SW": "sudoeste", "W": "oeste",
@@ -17,6 +19,18 @@ WARNING_LEVELS = {"yellow": "amarelo", "orange": "laranja", "red": "vermelho"}
 SEISMIC = re.compile(r"\b(?:sismos?|sismic[ao]s?|terramotos?|abalos?(?! financeir| politic| emociona)|tremor(?:es)? de terra)\b")
 SEA = re.compile(r"\b(?:mar|ondas?(?! de (?:calor|frio|choque))|ondulacao|agitacao maritima|surf)\b")
 UV = re.compile(r"\b(?:uv|ultravioleta)\b")
+FIRE = re.compile(r"\b(?:risco|perigo) (?:\w+ )?de (?:incendios?|fogo)\b")
+ANIMALS = r"bivalves?|moluscos?|marisco|ameijoas?|mexilh(?:ao|oes)|berbigao|ostras?|conquilhas?|lapas?"
+BAN = r"interdic\w*|interdit\w*|proib\w*|zonas?|abert[oa]s?|fechad[oa]s?|permitid[oa]s?"
+# shellfish and gathering or a ban: a question about eating it is neither
+SHELLFISH = Asks(pairs=((ANIMALS, rf"apanh\w*|{BAN}"), (r"apanh\w*", BAN)),
+                 never=r"gravidez|gravidas?|restaurantes?|receitas?")
+# the autonomous regions and their islands, after fold(); the fire risk of IPMA covers the mainland only
+ISLANDS = re.compile(r"\b(?:acores|madeira|porto santo|sao miguel|santa maria|sao jorge|graciosa|faial|corvo|"
+                     r"ilha (?:da |do |das )?(?:terceira|pico|flores)|(?:na|da) terceira|(?:no|do) pico|(?:nas|das) flores)\b")
+# words after which "do" or "da" leads to the municipality itself: "concelho do Porto"
+BEFORE_TOWN = {"concelho", "municipio", "municipal", "cidade", "distrito", "zona", "regiao", "incendio", "incendios", "fogo"}
+FIRE_RISK = {1: "reduzido", 2: "moderado", 3: "elevado", 4: "muito elevado", 5: "máximo"}
 SEISMIC_AREAS = {7: ("Portugal continental e Madeira", "em Portugal continental e na Madeira"), 3: ("Açores", "nos Açores")}
 MAX_QUAKES = 20     # quakes listed for one area
 UV_RISK = ((3, "baixo"), (6, "moderado"), (8, "elevado"), (11, "muito elevado"))   # WHO bands of the whole index; 11 and over is extremo
@@ -24,16 +38,19 @@ NO_MAGNITUDE = -9     # IPMA gives -99 to a quake that has no magnitude
 
 
 class Ipma(RemoteSource):
-    """Weather forecasts and warnings for the places named in the question that IPMA forecasts."""
+    """Weather forecasts and warnings for the places named in the question that IPMA forecasts, and the other
+    open data of IPMA that the question asks for."""
     name = "ipma"
     title = "IPMA"
     homepage = "https://www.ipma.pt"
     licence = "IPMA open data terms; IPMA asks each user to tell webmaster@ipma.pt what the data is used for"
     commercial = False
     description = ("Five-day forecasts and weather warnings for the district capitals and the islands; the "
-                   "earthquakes of the last 30 days; sea state on the coast; and the UV index.")
+                   "earthquakes of the last 30 days; sea state on the coast; the UV index; the rural fire risk of the "
+                   "mainland municipalities; and the shellfish harvesting bans.")
     api = "https://api.ipma.pt/open-data"
     pool = 2
+    max_bytes = 6_000_000       # the map of the shellfish zones is 3.4 MB
     today = staticmethod(lambda: datetime.now(LISBON).date())
 
     @refreshed
@@ -55,6 +72,42 @@ class Ipma(RemoteSource):
         """The places of the sea forecast, keyed by the folded name before the comma: "Faro, costa" is faro."""
         return {fold(p["local"].split(",")[0]): p for p in self.get_json(f"{self.api}/sea-locations.json")}
 
+    @refreshed
+    def municipalities(self) -> dict[str, tuple[str, str]]:
+        """The code and name of each mainland municipality, read from a climate file of IPMA that names them."""
+        table = self.get(f"{self.api}/observation/climate/precipitation/"
+                         "prec-p1d-continental-obssup-idw-concelhos-20d.csv").decode("utf-8")
+        return {fold(row["zname"]): (row["zid"], row["zname"]) for row in csv.DictReader(io.StringIO(table))}
+
+    @refreshed(ttl=600.0, keep_stale=False)
+    def fire_days(self) -> list[dict]:
+        return [self.get_json(f"{self.api}/forecast/meteorology/rcm/rcm-d{day}.json") for day in range(3)]
+
+    @refreshed(ttl=600.0, keep_stale=False)
+    def bulletin(self) -> dict:
+        return self.get_json(f"{self.api}/observation/biology/bivalves/CI_SNMB.geojson")
+
+    def towns(self, question: str) -> list[tuple[str, str]]:
+        """The mainland municipalities that the question names, as (code, name). The longest name wins, so "Vila do
+        Porto" is not Porto, and a name that ends another one, as in "Santa Marinha do Porto", names none."""
+        asked, spelling, places = fold(question), *gazetteer()
+        named = {fold(name) for name in self.names(question)}
+        if not named:
+            return []
+        known = sorted({*self.municipalities, *spelling}, key=len, reverse=True)
+        towns = []
+        for match in re.finditer(rf"\b(?:{'|'.join(map(re.escape, known))})\b", asked):
+            key = match[0]
+            led = re.search(r"(\w+) d[ao] $", asked[:match.start()])
+            # a place that is also a common word, such as Tomar, needs its capital
+            if key in self.municipalities and (places.fullmatch(key) or key in named) \
+                    and not (led and led[1] not in BEFORE_TOWN):
+                towns.append(key)
+        rest = asked
+        for key in towns:
+            rest = rest.replace(key, " ")
+        return [] if ISLANDS.search(rest) else [self.municipalities[key] for key in dict.fromkeys(towns)]
+
     def fetch(self, question: str) -> list[Document]:
         asked, names = fold(question), self.names(question)
         # the longest tail that is a place: "Vila do Porto" is not also Porto
@@ -72,6 +125,10 @@ class Ipma(RemoteSource):
                 days = [self.get_json(f"{self.api}/forecast/oceanography/daily/hp-daily-sea-forecast-day{day}.json")
                         for day in range(3)]
                 docs += [self.sea(self.coast[key], days) for key in keys]
+        if FIRE.search(asked) and (towns := self.towns(question)[:self.pool]):
+            docs += [self.fire(code, town, self.fire_days) for code, town in towns]
+        if SHELLFISH(asked):
+            docs += self.shellfish(names)
         if UV.search(asked) and places:
             docs += [doc for place in places if (doc := self.uv(place))]
         if places:
@@ -140,6 +197,36 @@ class Ipma(RemoteSource):
                  for day, index in days]
         return Document(f"uv-{place['globalIdLocal']}", f"Índice ultravioleta previsto pelo IPMA para {local}",
                         f"{self.api}/forecast/meteorology/uv/uv.json", "\n\n".join(lines))
+
+    def fire(self, code: str, town: str, days: list[dict]) -> Document:
+        today = self.today()
+        lines = []
+        for forecast in days:
+            level = forecast["local"][code]["data"]["rcm"]
+            when = self.label(date.fromisoformat(forecast["dataPrev"]), today)
+            lines.append(f"Risco de incêndio rural previsto pelo IPMA para o município de {town}, {when}: "
+                         f"{FIRE_RISK[level]} (nível {level} de 5).")
+        return Document(f"fire-{code}", f"Risco de incêndio rural em {town}",
+                        f"{self.homepage}/pt/riscoincendio/rcm.pt/", "\n\n".join(lines))
+
+    def shellfish(self, names: list[str]) -> list[Document]:
+        """The harvesting state of each zone, or of the zones whose name or region holds a name of the question."""
+        bulletin = self.bulletin
+        published = bulletin["publication_date"]
+        zones = [feature["properties"] for feature in bulletin["features"]]
+        keys = [re.compile(rf"\b{re.escape(fold(t))}\b") for name in names for t in tails(name)]
+        named = [z for z in zones if any(key.search(fold(f"{z['name']}, {z['region_name']}")) for key in keys)]
+        docs = []
+        for zone in named or zones:
+            states = []
+            for state, verb in (("close", "interdita"), ("open", "permitida")):
+                if species := [s["specie_c"] for s in zone["interdictions"][state]]:
+                    states.append(f"apanha {verb} de {', '.join(species)}")
+            text = (f"Boletim do IPMA de {published} sobre a apanha de moluscos bivalves, zona {zone['name']} "
+                    f"({zone['code']}, região {zone['region_name']}): {'; '.join(states) or 'sem espécies indicadas'}.")
+            docs.append(Document(f"shellfish-{zone['code']}", f"Apanha de bivalves: {zone['name']}",
+                                 f"{self.homepage}/pt/pescas/bivalves/", text))
+        return docs
 
     def label(self, when: date, today: date) -> str:
         """The weekday and the date, with hoje, amanhã or depois de amanhã when it is one of those."""

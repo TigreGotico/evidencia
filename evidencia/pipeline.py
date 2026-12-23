@@ -157,7 +157,8 @@ class Evidencia:
                                     frozenset(self.gates.locale.get("stopwords", ())), self.config.lang,
                                     self.config.source_timeout, self.embed, transport=self.config.transport,
                                     flaresolverr_url=self.config.flaresolverr_url,
-                                    browserless_url=self.config.browserless_url)
+                                    browserless_url=self.config.browserless_url,
+                                    metro_lisboa_token=self.config.metro_lisboa_token)
         self.sources: dict[str, Source] = sources
 
     def _vector_db(self, width: int):

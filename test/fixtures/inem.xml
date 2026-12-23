@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>INEM</title>
+	<atom:link href="https://www.inem.pt/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.inem.pt</link>
+	<lastBuildDate>Wed, 23 Dec 2026 17:04:35 +0000</lastBuildDate>
+	<language>pt-PT</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+<image>
+	<url>/wp-content/uploads/2017/06/cropped-flavicon-32x32.png</url>
+	<title>INEM</title>
+	<link>https://www.inem.pt</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Mensagem do CD do INEM: Obrigado por fazerem parte desta missão!</title>
+		<link>https://www.inem.pt/2026/12/23/mensagem-do-cd-do-inem-obrigado-por-fazerem-parte-desta-missao/</link>
+		
+		<pubDate>Wed, 23 Dec 2026 16:57:43 +0000</pubDate>
+				<category><![CDATA[Notícias]]></category>
+		<category><![CDATA[Agradecimento]]></category>
+		<category><![CDATA[Emergência Médica]]></category>
+		<category><![CDATA[INEM]]></category>
+		<guid isPermaLink="false">https://www.inem.pt/?p=3508441</guid>
+
+					</item>
+		<item>
+		<title>Novas funcionalidades da Plataforma Telecuidados SNS</title>
+		<link>https://www.inem.pt/2026/12/23/plataforma-telecuidados-sns-com-novas-funcionalidades/</link>
+		
+		<pubDate>Wed, 23 Dec 2026 12:45:14 +0000</pubDate>
+				<category><![CDATA[Destaques]]></category>
+		<category><![CDATA[SNS]]></category>
+		<category><![CDATA[SPMS]]></category>
+		<category><![CDATA[Telecuidados]]></category>
+		<category><![CDATA[ULS]]></category>
+		<guid isPermaLink="false">https://www.inem.pt/?p=3507965</guid>
+
+					</item>
+		<item>
+		<title>Relatório N.º 11 da Vacinação Sazonal 2026/2027</title>
+		<link>https://www.inem.pt/2026/12/23/relatorio-n-o-11-da-vacinacao-sazonal-2026-2027/</link>
+		
+		<pubDate>Wed, 23 Dec 2026 12:27:12 +0000</pubDate>
+				<category><![CDATA[Destaques]]></category>
+		<category><![CDATA[covid-19]]></category>
+		<category><![CDATA[DGS]]></category>
+		<category><![CDATA[gripe]]></category>
+		<category><![CDATA[vacinação]]></category>
+		<guid isPermaLink="false">https://www.inem.pt/?p=3507899</guid>
+
+					</item>
+		</channel>
+</rss>

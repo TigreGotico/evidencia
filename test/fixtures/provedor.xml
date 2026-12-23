@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Provedoria de Justiça</title>
+	<atom:link href="https://www.provedor-jus.pt/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.provedor-jus.pt/</link>
+	<lastBuildDate>Mon, 21 Dec 2026 12:15:30 +0000</lastBuildDate>
+	<language>pt-PT</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=6.8.1</generator>
+
+<image>
+	<url>https://www.provedor-jus.pt/wp-content/uploads/2025/02/favicon-provedoria.bmp</url>
+	<title>Provedoria de Justiça</title>
+	<link>https://www.provedor-jus.pt/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Provedoria de Justiça participa em encontro no âmbito do Prémio Sakharov 2026</title>
+		<link>https://www.provedor-jus.pt/provedoria-de-justica-participa-em-encontro-no-ambito-do-premio-sakharov-2026/</link>
+		
+		<pubDate>Fri, 18 Dec 2026 16:46:50 +0000</pubDate>
+				<category><![CDATA[Notícias]]></category>
+		<guid isPermaLink="false">https://www.provedor-jus.pt/?p=35623</guid>
+
+					</item>
+		<item>
+		<title>Dia Internacional dos Migrantes: Provedora de Justiça reafirma compromisso com a proteção dos direitos fundamentais</title>
+		<link>https://www.provedor-jus.pt/dia-internacional-dos-migrantes-provedora-de-justica-reafirma-compromisso-com-a-protecao-dos-direitos-fundamentais/</link>
+		
+		<pubDate>Fri, 18 Dec 2026 08:50:10 +0000</pubDate>
+				<category><![CDATA[Notícias]]></category>
+		<guid isPermaLink="false">https://www.provedor-jus.pt/?p=35610</guid>
+
+					</item>
+		<item>
+		<title>Provedora de Justiça dirige à Assembleia da República Observações sobre o regime jurídico do direito de reunião e de manifestação no âmbito do mandato de Instituição Nacional de Direitos Humanos</title>
+		<link>https://www.provedor-jus.pt/provedora-de-justica-dirige-a-assembleia-da-republica-observacoes-sobre-o-regime-juridico-do-direito-de-reuniao-e-de-manifestacao-no-ambito-do-mandato-de-instituicao-nacional-de-direitos-hum/</link>
+		
+		<pubDate>Thu, 17 Dec 2026 15:57:38 +0000</pubDate>
+				<category><![CDATA[Destaques]]></category>
+		<category><![CDATA[Notícias]]></category>
+		<guid isPermaLink="false">https://www.provedor-jus.pt/?p=35589</guid>
+
+					</item>
+		</channel>
+</rss>
+
+<!--
+Performance optimized by W3 Total Cache. Learn more: https://www.boldgrid.com/w3-total-cache/
+
+Page Caching using Disk: Enhanced (Page is feed) 
+Database Caching 162/201 queries in 0.106 seconds using Disk
+
+Served from: www.provedor-jus.pt @ 2026-12-23 21:34:31 by W3 Total Cache
+-->

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>INA, I. P.</title>
+	<atom:link href="https://www.ina.pt/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.ina.pt/</link>
+	<lastBuildDate>Tue, 22 Dec 2026 16:07:11 +0000</lastBuildDate>
+	<language>pt-PT</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=6.8</generator>
+
+<image>
+	<url>https://www.ina.pt/wp-content/uploads/2024/07/favicon-logo-100x100.png</url>
+	<title>INA, I. P.</title>
+	<link>https://www.ina.pt/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+<site xmlns="com-wordpress:feed-additions:1">248952994</site>	<item>
+		<title>INA e ICJP promovem curso ESG e ODS – Obrigações das Empresas e Administração Pública depois do &#8220;Omnibus&#8221;</title>
+		<link>https://www.ina.pt/blog/2026/12/22/ina-e-icjp-promovem-curso-esg-e-ods-obrigacoes-das-empresas-e-administracao-publica-depois-do-omnibus/</link>
+		
+		<pubDate>Tue, 22 Dec 2026 16:07:09 +0000</pubDate>
+				<category><![CDATA[Formação]]></category>
+		<category><![CDATA[formação]]></category>
+		<category><![CDATA[ina]]></category>
+		<category><![CDATA[notícias]]></category>
+		<guid isPermaLink="false">https://www.ina.pt/?p=31575</guid>
+
+					<post-id xmlns="com-wordpress:feed-additions:1">31575</post-id>	</item>
+		<item>
+		<title>INA e Relational Lab promovem reflexão sobre o Estado Relacional na Administração Pública</title>
+		<link>https://www.ina.pt/blog/2026/12/17/ina-e-relational-lab-promovem-reflexao-sobre-o-estado-relacional-na-administracao-publica/</link>
+		
+		<pubDate>Thu, 17 Dec 2026 12:40:36 +0000</pubDate>
+				<category><![CDATA[Comunicação]]></category>
+		<category><![CDATA[Formação]]></category>
+		<category><![CDATA[estado relacional]]></category>
+		<category><![CDATA[formação]]></category>
+		<category><![CDATA[ina]]></category>
+		<category><![CDATA[notícias]]></category>
+		<guid isPermaLink="false">https://www.ina.pt/?p=31439</guid>
+
+					<post-id xmlns="com-wordpress:feed-additions:1">31439</post-id>	</item>
+	</channel>
+</rss>

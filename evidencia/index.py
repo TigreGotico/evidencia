@@ -172,25 +172,44 @@ class Collection:
 
     def add(self, content: str | bytes, source: str, fmt: str = "text", url: str = "") -> list[Passage]:
         """Chunk a document, add its passages and rebuild the index. Re-adding a source replaces it."""
-        new = [Passage(id=hashlib.sha256(f"{source}\0{i}\0{c}".encode()).hexdigest()[:16], text=c, source=source,
-                       url=url, origin=self.name)
-               for i, c in enumerate(chunk(content, fmt))]
+        new = self._passages_of(content, source, fmt, url)
         if not new:
             raise ValueError(f"{source}: no text found")
+        self._put(new, {source})
+        return new
+
+    def add_all(self, documents: Iterable[tuple[str, str, str, str]]) -> None:
+        """Add several documents, each as (content, source, fmt, url), and build the index once. A document with
+        no text adds nothing."""
+        new, sources = [], set()
+        for content, source, fmt, url in documents:
+            if passages := self._passages_of(content, source, fmt, url):
+                new += passages
+                sources.add(source)
+        if new:
+            self._put(new, sources)
+
+    def _passages_of(self, content: str | bytes, source: str, fmt: str, url: str) -> list[Passage]:
+        return [Passage(id=hashlib.sha256(f"{source}\0{i}\0{c}".encode()).hexdigest()[:16], text=c, source=source,
+                        url=url, origin=self.name)
+                for i, c in enumerate(chunk(content, fmt))]
+
+    def _put(self, new: list[Passage], sources: set[str]) -> None:
+        """Swap in the passages ``new`` in place of the passages that ``sources`` had."""
+        label = ", ".join(sorted(sources))[:200]
         with self._write_lock:
-            keep = [i for i, p in enumerate(self.passages) if p.source != source]
+            keep = [i for i, p in enumerate(self.passages) if p.source not in sources]
             added = self.embed([p.text for p in new]) if self.embed else None
             if added is not None and len(added) != len(new):
-                raise ValueError(f"{source}: the embedder returned {len(added)} rows for {len(new)} passages")
+                raise ValueError(f"{label}: the embedder returned {len(added)} rows for {len(new)} passages")
             if self.db is not None and added is not None:
                 # written before the swap: a search may see a row whose passage it does not have yet, and skips it
-                self.db.add_embeddings_batch([p.id for p in new], list(added), [{"source": source}] * len(new),
+                self.db.add_embeddings_batch([p.id for p in new], list(added), [{"source": p.source} for p in new],
                                              collection_name=self.db_name)
             ids = {p.id for p in new}
-            stale = [p.id for p in self.passages if p.source == source and p.id not in ids]
+            stale = [p.id for p in self.passages if p.source in sources and p.id not in ids]
             self._swap([self.passages[i] for i in keep] + new, keep, added)
             self._forget(stale)
-        return new
 
     def remove(self, source: str) -> int:
         with self._write_lock:

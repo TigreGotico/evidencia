@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>ADSE</title>
+	<atom:link href="https://www2.adse.pt/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www2.adse.pt</link>
+	<lastBuildDate>Thu, 17 Dec 2026 20:31:01 +0000</lastBuildDate>
+	<language>pt-PT</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.2</generator>
+
+<image>
+	<url>/wp-content/uploads/2023/06/cropped-logo_tab_ADSE-32x32.png</url>
+	<title>ADSE</title>
+	<link>https://www2.adse.pt</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Fisioterapia: 5 regras essenciais para evitar problemas no reembolso</title>
+		<link>https://www2.adse.pt/noticias/recomendacoes/fisioterapia-5-regras-essenciais-para-evitar-problemas-no-reembolso/</link>
+		
+		<pubDate>Wed, 16 Dec 2026 11:15:28 +0000</pubDate>
+				<category><![CDATA[Recomendações]]></category>
+		<guid isPermaLink="false">https://www2.adse.pt/?p=24295</guid>
+
+					</item>
+		<item>
+		<title>Sonhos, rabanadas e filhós: sabe o que os fritos em excesso podem fazer ao seu coração?</title>
+		<link>https://www2.adse.pt/noticias/saude/sonhos-rabanadas-e-filhos-sabe-o-que-os-fritos-em-excesso-podem-fazer-ao-seu-coracao/</link>
+		
+		<pubDate>Thu, 10 Dec 2026 12:32:26 +0000</pubDate>
+				<category><![CDATA[Saúde]]></category>
+		<guid isPermaLink="false">https://www2.adse.pt/?p=24284</guid>
+
+					</item>
+		<item>
+		<title>Vacinação contra o HPV: proteger hoje para prevenir doenças no futuro</title>
+		<link>https://www2.adse.pt/noticias/saude/vacinacao-hpv/</link>
+		
+		<pubDate>Fri, 04 Dec 2026 12:31:50 +0000</pubDate>
+				<category><![CDATA[Saúde]]></category>
+		<guid isPermaLink="false">https://www2.adse.pt/?p=24276</guid>
+
+					</item>
+		</channel>
+</rss>
