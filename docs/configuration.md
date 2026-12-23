@@ -41,7 +41,7 @@ An unknown key stops the service when it starts, with an error that names the ke
 | `max_request_candidates` | `64` | The largest `n_candidates` that a request can set |
 | `max_request_rounds` | `4` | The largest `max_rounds` that a request can set |
 | `allow_lower_thresholds` | `false` | Lets a request set a gate threshold below the server value. A request can always set a higher one. Refer to [the API reference](api.md#questions) |
-| `fail_open` | `true` | When the decision backend is unavailable: `true` answers without gates, `false` returns 503. Refer to [Gates](gates.md) |
+| `fail_open` | `false` | When the decision backend is unavailable: `false` returns 503, `true` answers without gates and marks the response. Refer to [Gates](gates.md) |
 | `generator` | `amalia` | The chat model that writes answers: a preset such as `amalia` or `anthropic`, or the plugin name of a chat engine, such as `ovos-chat-openai-plugin`. Refer to [Chat models](generators.md) |
 | `generator_config` | `{}` | Settings for the chat model: `api_url`, `model`, `key`, `max_tokens`, `temperature`, `timeout`, and `effort` for Claude. For a plugin, its own settings, and evidencia adds a `system_prompt` unless you set one |
 | `api_key` | none | Bearer token that every `/v1` call must send. An empty string is an error: leave the key out to run without a token |

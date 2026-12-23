@@ -57,7 +57,7 @@ If a step stops the answer, `answer` is `null`, `abstained_at` names the step, a
 
 `/v1/context` gives `abstained_at` too. Its values are `retrieve`, `select` and `sufficient`.
 
-When the grounded gate stops an answer, `draft` holds the rejected answer for audit. Do not show `draft` to users.
+When the grounded gate stops an answer, `draft` holds the rejected answer for audit. Do not show `draft` to users. The event stream does not send it.
 
 ## Watch the gates decide
 
@@ -70,8 +70,8 @@ When the grounded gate stops an answer, `draft` holds the rejected answer for au
 | `evidence` | The evidence after a round |
 | `sufficient` | The sufficient gate decided, or `skipped` says why it did not run |
 | `gates_unavailable` | The decision backend failed and `fail_open` let the request continue |
-| `draft` | The chat model wrote an answer |
 | `grounded` | The grounded gate decided |
+| `draft` | The draft is the answer: the grounded gate passed, or did not run because `fail_open` is `true` |
 | `result` | The full response, the same as `/v1/answer` gives, or `/v1/context` when `generate` is false |
 | `error` | The request failed. `status` and `detail` are the same as the HTTP error would give |
 
@@ -85,8 +85,8 @@ Two different failures can occur. evidencia handles them differently.
 
 | `fail_open` | Result |
 | --- | --- |
-| `true` (default) | evidencia answers from the first `top_k` retrieved passages without gates. The response has `"gates": "unavailable"`, and the service logs a warning |
-| `false` | The request returns 503 |
+| `false` (default) | The request returns 503 |
+| `true` | evidencia answers from the first `top_k` retrieved passages without gates. The response has `"gates": "unavailable"`, and the service logs a warning |
 
 If the backend becomes unavailable after the chat model wrote the answer, `fail_open = true` returns the answer without a grounding check and marks the response `"gates": "partial"`.
 

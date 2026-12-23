@@ -73,6 +73,23 @@ def test_fail_closed_is_503_and_hides_the_cause(caplog):
     assert "stub is down" in caplog.text
 
 
+@pytest.mark.parametrize("path", ["/v1/answer", "/v1/context", "/v1/retrieve"])
+def test_a_down_backend_is_503_by_default(path):
+    c = client_for(decision=StubDecision(down=True))
+    c.post("/v1/collections/geo/documents", json={"source": "geo.txt", "text": DOC})
+    r = c.post(path, json={"collection": "geo", "question": Q})
+    assert r.status_code == 503
+    assert r.json()["detail"] == "decision backend unavailable"
+
+
+def test_a_backend_down_at_the_grounding_check_is_503_without_an_answer_by_default():
+    c = client_for(decision=StubDecision(down_for={"grounded"}))
+    c.post("/v1/collections/geo/documents", json={"source": "geo.txt", "text": DOC})
+    r = c.post("/v1/answer", json={"collection": "geo", "question": Q})
+    assert r.status_code == 503
+    assert "answer" not in r.json() and r.json()["detail"] == "decision backend unavailable"
+
+
 def test_missing_generator_is_502_and_hides_the_cause(caplog):
     engine = Evidencia(Config(generator=None), decision=StubDecision())
     c = TestClient(create_app(engine=engine))
