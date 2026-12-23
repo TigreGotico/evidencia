@@ -305,7 +305,7 @@ An error body is `{"detail": "<reason>"}`. Errors from the decision backend, the
 | 404 | The collection or the document does not exist |
 | 411 | The request body has no `Content-Length` |
 | 413 | The document is larger than `max_document_bytes`, or the request body is larger than 6 times `max_document_bytes` plus 64 KiB |
-| 422 | The request body is not valid; a threshold is below the server value and `allow_lower_thresholds` is off; a size is above its `max_request_*` limit; it names no collection and no source; it names a source that is not enabled, or a collection with the name of a requested source; a document has no text; a file has an unknown format, is not UTF-8 or is not a readable PDF; a URL redirects or its text does not decode; or the decision model refused the request |
+| 422 | The request body is not valid; a threshold is below the server value and `allow_lower_thresholds` is off; a size is above its `max_request_*` limit; it names no collection and no source; it names a source that is not enabled, or a collection with the name of a requested source; a document has no text; a file has an unknown format, is not UTF-8 or is not a readable PDF; a URL is not `http` or `https`, leads to a private or reserved address while `allow_private_url_ingest` is off, or redirects too many times; its text does not decode; or the decision model refused the request |
 | 500 | An unexpected error in the answer stream. The `error` event carries it |
 | 502 | The chat model is not configured or failed, or a URL could not be fetched. The reasons for the chat model are below |
 | 503 | The decision backend is unavailable and `fail_open` is false, or the call does not apply `fail_open`. A vector store search does not apply it |

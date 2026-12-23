@@ -8,6 +8,11 @@ generator = "amalia"
 # and marks the response gates: "unavailable" or "partial"
 # fail_open = true
 
+# let clients add a document by URL; allow_private_url_ingest also lets the URL reach this host and
+# the local network, for local use only
+# allow_url_ingest = true
+# allow_private_url_ingest = true
+
 # keep collections when the service restarts
 data_dir = "/collections"
 

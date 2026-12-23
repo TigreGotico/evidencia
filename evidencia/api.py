@@ -4,17 +4,19 @@ from __future__ import annotations
 import asyncio
 import contextvars
 import hmac
+import ipaddress
 import json
 import logging
 import queue
+import socket
 import threading
 import time
 from importlib import resources
 from pathlib import PurePath
-from urllib.parse import quote
+from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 from typing import Annotated, Literal
 
-from curl_cffi import requests as curl
+from curl_cffi import CurlError, requests as curl
 from curl_cffi.const import CurlECode, CurlOpt
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
@@ -34,6 +36,7 @@ LOG = logging.getLogger("evidencia")
 Format = Literal["text", "markdown", "html", "pdf"]
 HEALTH_TTL = 10.0       # seconds a decision-backend probe result is reused by /health
 URL_FETCH_TIMEOUT = 30.0    # seconds for the whole download of a document fetched by URL
+MAX_REDIRECTS = 5
 MAX_QUESTION = 2000         # characters in a question
 MAX_TEXT = 20_000           # characters in an answer or one evidence passage sent for a grounding check
 # a method outside this set is counted as "other", so a client cannot add metric series
@@ -116,6 +119,42 @@ class EventStream(StreamingResponse):
 
 class StreamClosed(Exception):
     """Raised inside a streamed request after its client has gone, to stop the work."""
+
+
+def pin_url(url: str, allow_private: bool) -> tuple[str, str]:
+    """The URL to hand to curl, and the curl RESOLVE entry that holds it to the addresses checked here."""
+    try:
+        parts = urlsplit(url)
+        host, port = parts.hostname, parts.port
+    except ValueError:
+        raise HTTPException(422, "the URL is not valid") from None
+    if parts.netloc.count("@") > 1:
+        raise HTTPException(422, "the URL is not valid")
+    if parts.scheme not in ("http", "https") or not host:
+        raise HTTPException(422, "give an http or https URL")
+    default_port = 443 if parts.scheme == "https" else 80
+    try:
+        found = socket.getaddrinfo(host, port or default_port, type=socket.SOCK_STREAM)
+    except (OSError, UnicodeError) as e:
+        LOG.warning("could not resolve %s: %s", url, e)
+        raise HTTPException(502, "could not fetch the URL") from None
+    addresses = [ipaddress.ip_address(info[4][0]) for info in found]
+    if not allow_private:
+        for ip in addresses:
+            # older Python releases call 6to4 and Teredo global whatever IPv4 address they carry
+            carried = (ip.sixtofour, *(ip.teredo or ())) if ip.version == 6 else ()
+            # is_global also excludes the shared range 100.64.0.0/10, which is not is_private,
+            # and includes the site-local range fec0::/10
+            if (ip.version == 6 and ip.is_site_local) or any(
+                    not a.is_global or a.is_multicast or a.is_reserved for a in (ip, *carried) if a):
+                raise HTTPException(422, "the URL leads to a private or reserved address; "
+                                         "the server must set allow_private_url_ingest to allow it")
+    # curl gets the host and port as parsed here, so it cannot read another host out of the same string
+    userinfo, at, _ = parts.netloc.rpartition("@")
+    netloc = userinfo + at + (f"[{host}]" if ":" in host else host) + (f":{port}" if port else "")
+    # "*" holds for any spelling of the host name, so curl never looks the name up itself
+    pin = f"*:{port or default_port}:" + ",".join(f"[{a}]" if a.version == 6 else str(a) for a in addresses)
+    return urlunsplit((parts.scheme, netloc, parts.path, parts.query, "")), pin
 
 
 def create_app(config: Config | None = None, engine: Evidencia | None = None) -> FastAPI:
@@ -295,20 +334,33 @@ def create_app(config: Config | None = None, engine: Evidencia | None = None) ->
             return ingest(name, doc.source, doc.text, doc.format)
         if not config.allow_url_ingest:
             raise HTTPException(403, "URL ingestion is disabled; set allow_url_ingest to enable it")
-        try:
-            # curl bounds the whole transfer, headers included, and stops at the size limit; a redirect could
-            # lead to a host the client may not name directly, so it is refused, not followed
-            with curl.Session(curl_options={CurlOpt.MAXFILESIZE_LARGE: config.max_document_bytes}) as http:
-                resp = http.get(doc.url, timeout=URL_FETCH_TIMEOUT, allow_redirects=False)
-        except curl.RequestsError as e:
-            if e.code == CurlECode.FILESIZE_EXCEEDED:
-                too_large(config.max_document_bytes + 1)
-            LOG.warning("could not fetch %s: %s", doc.url, e)
-            raise HTTPException(502, "could not fetch the URL") from None
-        if 300 <= resp.status_code < 400:
-            raise HTTPException(422, "the URL redirects; give the final URL")
-        if resp.status_code >= 400:
-            LOG.warning("could not fetch %s: HTTP %s", doc.url, resp.status_code)
+        url, deadline = doc.url, time.monotonic() + URL_FETCH_TIMEOUT
+        for _ in range(MAX_REDIRECTS + 1):
+            target, pin = pin_url(url, config.allow_private_url_ingest)
+            try:
+                # curl bounds the whole transfer, headers included, and stops at the size limit. A proxy would
+                # resolve the host itself, so the empty PROXY turns off the environment's; redirects are
+                # followed here, to check each address
+                options = {CurlOpt.MAXFILESIZE_LARGE: config.max_document_bytes, CurlOpt.RESOLVE: [pin],
+                           CurlOpt.PROXY: ""}
+                with curl.Session(curl_options=options) as http:
+                    # a timeout of 0 would mean none
+                    resp = http.get(target, timeout=max(deadline - time.monotonic(), 0.001), allow_redirects=False)
+                location = resp.headers.get("location")
+                if not (300 <= resp.status_code < 400 and location):
+                    break
+                url = urljoin(url, location)
+            except CurlError as e:
+                if e.code == CurlECode.FILESIZE_EXCEEDED:
+                    too_large(config.max_document_bytes + 1)
+                LOG.warning("could not fetch %s: %s", url, e)
+                raise HTTPException(502, "could not fetch the URL") from None
+            except ValueError:
+                raise HTTPException(422, "the URL is not valid") from None
+        else:
+            raise HTTPException(422, "the URL redirects too many times")
+        if resp.status_code >= 300:
+            LOG.warning("could not fetch %s: HTTP %s", url, resp.status_code)
             raise HTTPException(502, "could not fetch the URL")
         data = resp.content
         too_large(len(data))

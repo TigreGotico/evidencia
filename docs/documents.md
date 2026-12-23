@@ -1,4 +1,4 @@
-<!-- agent-hint: Backed by evidencia/index.py (chunk, _html, _markdown, _bounded, MAX_PASSAGE_CHARS, Collection, RRF_K), evidencia/store.py, evidencia/embeddings.py, Evidencia._novel in evidencia/pipeline.py, and the ingest routes in evidencia/api.py. The URL-ingest security statements must stay true: no redirects, a byte limit, off by default. HTML text extraction must never fetch or open anything. -->
+<!-- agent-hint: Backed by evidencia/index.py (chunk, _html, _markdown, _bounded, MAX_PASSAGE_CHARS, Collection, RRF_K), evidencia/store.py, evidencia/embeddings.py, Evidencia._novel in evidencia/pipeline.py, and the ingest routes in evidencia/api.py. The URL-ingest security statements must stay true: every address of every hop checked and pinned, private addresses refused unless allow_private_url_ingest, no proxy, a byte limit, off by default. HTML text extraction must never fetch or open anything. -->
 
 # Documents
 
@@ -69,13 +69,16 @@ curl -s localhost:8080/v1/collections/docs/documents -H 'content-type: applicati
 
 URL ingestion is off by default. Set `allow_url_ingest = true` to turn it on. When it is on:
 
-- evidencia does not follow redirects. A redirect returns 422. Give the final URL.
+- The URL must use `http` or `https`.
+- evidencia resolves the host and checks every address before it connects. A loopback, private, link-local, unique-local, site-local (`fec0::/10`), shared (`100.64.0.0/10`), multicast, unspecified or reserved address returns 422. This includes IPv4-mapped IPv6, and 6to4 or Teredo addresses that carry a refused IPv4 address. evidencia connects only to the addresses that it checked.
+- evidencia follows at most 5 redirects, and checks each one in the same way.
+- evidencia connects directly: it sets an empty proxy, so `http_proxy`, `https_proxy` and `all_proxy` do not apply to URL ingestion.
 - The download stops at `max_document_bytes` and returns 413.
 - A fetch that fails returns 502. The cause goes to the service log, not to the client.
 - evidencia decodes the text with the character set that the server declares. When the server declares none, evidencia uses UTF-8.
 - A URL can also point to a PDF. Set `format` to `pdf`.
 
-The service can reach every host that it can see on its network, including internal hosts. Turn URL ingestion on only when you trust every client.
+For local use, set `allow_private_url_ingest = true` to accept private and reserved addresses. The service can then reach every host that it can see on its network, including internal hosts. Set it only when you trust every client. A request cannot set it.
 
 ## Retrieval
 

@@ -55,6 +55,7 @@ class Config:
     generator_config: dict[str, Any] = field(default_factory=dict)
     api_key: str | None = None                         # bearer token required by the HTTP API, if set
     allow_url_ingest: bool = False                     # let clients make the service fetch a URL
+    allow_private_url_ingest: bool = False             # let that URL lead to a private or reserved address
     max_document_bytes: int = 20_000_000
     sources: list[str] = field(default_factory=list)   # remote sources a request may name, e.g. "pt.wikipedia"
     user_agent: str = f"evidencia/{__version__} (https://github.com/TigreGotico/evidencia)"
