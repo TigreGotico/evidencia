@@ -17,6 +17,8 @@ from typing import Annotated, Literal
 from curl_cffi import requests as curl
 from curl_cffi.const import CurlECode, CurlOpt
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field, ValidationError, model_validator
@@ -177,6 +179,11 @@ def create_app(config: Config | None = None, engine: Evidencia | None = None) ->
     @app.exception_handler(StarletteHTTPException)
     def http_error(_, e: StarletteHTTPException):
         return error(e.detail, e.status_code, e.headers)
+
+    # FastAPI's reply, written in ASCII: it repeats the input, and half of a surrogate pair cannot be written as UTF-8
+    @app.exception_handler(RequestValidationError)
+    def invalid_request(_, e: RequestValidationError):
+        return Response(json.dumps({"detail": jsonable_encoder(e.errors())}), 422, media_type="application/json")
 
     # the cause names internal hosts and credentials errors: it goes to the log, not to the client
     @app.exception_handler(DecisionUnavailable)

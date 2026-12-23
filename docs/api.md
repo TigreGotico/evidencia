@@ -70,7 +70,7 @@ Send `X-Request-ID` with a request to find its log lines. Every reply has the id
    "description": "Encyclopedia articles. Articles are in European or Brazilian Portuguese.", "enabled": true,
    "health": {"fetches": 12, "failures": 1, "consecutive_failures": 0,
               "last_error": "pt.wikipedia: ConnectionError", "last_error_at": "2026-10-22T09:14:03Z",
-              "last_latency_ms": 412, "paused_for_s": 0}}
+              "last_latency_ms": 412, "faults": 0, "last_fault": null, "paused_for_s": 0}}
 ]}
 ```
 
@@ -83,6 +83,8 @@ Send `X-Request-ID` with a request to find its log lines. Every reply has the id
 | `consecutive_failures` | Failures of the service since the last search that succeeded. A reply that evidencia cannot read does not count |
 | `last_error`, `last_error_at` | The type of the last failure, with the HTTP status when there is one, and its UTC time, or `null`. The service log has the full message |
 | `last_latency_ms` | The time of the last search, in milliseconds |
+| `faults` | Fetches in which the source replied in a form evidencia could not use, or evidencia's code for that source failed. They are not in `failures`. A fault neither pauses the source nor clears a run of failures |
+| `last_fault` | The type of the last fault and the line of evidencia where it happened, or `null`. The service log has the traceback |
 | `paused_for_s` | Seconds until the source sends requests again, after 3 failures in a row. 0 when it is not paused |
 
 Refer to [Public sources](sources.md).
@@ -305,7 +307,7 @@ An error body is `{"detail": "<reason>"}`. Errors from the decision backend, the
 | 404 | The collection or the document does not exist |
 | 411 | The request body has no `Content-Length` |
 | 413 | The document is larger than `max_document_bytes`, or the request body is larger than 6 times `max_document_bytes` plus 64 KiB |
-| 422 | The request body is not valid; a threshold is below the server value and `allow_lower_thresholds` is off; a size is above its `max_request_*` limit; it names no collection and no source; it names a source that is not enabled, or a collection with the name of a requested source; a document has no text; a file has an unknown format, is not UTF-8 or is not a readable PDF; a URL redirects or its text does not decode; or the decision model refused the request |
+| 422 | The request body is not valid, such as a text that holds half of a surrogate pair; a threshold is below the server value and `allow_lower_thresholds` is off; a size is above its `max_request_*` limit; it names no collection and no source; it names a source that is not enabled, or a collection with the name of a requested source; a document has no text; a file has an unknown format, is not UTF-8 or is not a readable PDF; a URL redirects or its text does not decode; or the decision model refused the request |
 | 500 | An unexpected error in the answer stream. The `error` event carries it |
 | 502 | The chat model is not configured or failed, or a URL could not be fetched. The reasons for the chat model are below |
 | 503 | The decision backend is unavailable and `fail_open` is false, or the call does not apply `fail_open`. A vector store search does not apply it |

@@ -20,7 +20,7 @@ from evidencia.generators import PRESETS, build_generator
 from evidencia.gates import Gates, Verdict
 from evidencia.index import Collection, Passage, db_collection_name
 from evidencia.observability import ABSTENTIONS, ContextPool
-from evidencia.sources import Source, SourceUnavailable, build_sources
+from evidencia.sources import Source, SourceFault, SourceUnavailable, build_sources
 from evidencia.store import Store
 
 LOG = logging.getLogger("evidencia")
@@ -265,7 +265,7 @@ class Evidencia:
                 hits = target.search(question, k)
             except SourceUnavailable as e:
                 LOG.warning("source unavailable: %s", e)
-                report[target.name]["error"] = "unavailable"
+                report[target.name]["error"] = "fault" if isinstance(e, SourceFault) else "unavailable"
                 return []
             report[target.name]["error"] = None
             # passages are keyed by origin, so each one carries the name of the target that returned it

@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 import re
 import time
+import traceback
+import urllib.parse
 from html import unescape
 from typing import TYPE_CHECKING
 
@@ -19,7 +21,14 @@ PAGE_PRE = re.compile(rb"\A\s*<html.*?<pre[^>]*>(.*?)</pre>", re.S | re.I)   # a
 
 def read(source: RemoteSource, send, url: str, **kwargs) -> bytes:
     """The body of one request on the session of the source, within its ``timeout`` and ``max_bytes``."""
-    with send(url, timeout=source.timeout, stream=True, **kwargs) as resp:
+    try:
+        reply = send(url, timeout=source.timeout, stream=True, **kwargs)
+    except ValueError as e:
+        # requests lets urllib's error for an unparsable redirect URL through; any other ValueError is a fault
+        if all(f.filename != urllib.parse.__file__ for f in traceback.extract_tb(e.__traceback__)):
+            raise
+        raise requests.exceptions.InvalidURL(str(e)) from e
+    with reply as resp:
         # curl_cffi and FlareSolverr return the whole reply within their own timeout; this bounds a slow stream
         deadline = time.monotonic() + source.timeout
         resp.raise_for_status()

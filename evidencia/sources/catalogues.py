@@ -25,7 +25,7 @@ class DadosGov(RemoteSource):
         if not title:
             return None
         licence = dataset.get("license")
-        return Document(dataset["id"], title, dataset.get("page", ""), catalogue_entry(
+        return Document(dataset["id"], title, dataset.get("page") or "", catalogue_entry(
             title, (dataset.get("organization") or {}).get("name"), None if licence in ("notspecified", "unknown") else licence,
             dataset.get("resources", []), dataset.get("last_update"), dataset.get("description")), "markdown")
 

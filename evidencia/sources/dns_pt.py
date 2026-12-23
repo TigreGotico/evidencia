@@ -5,8 +5,11 @@ import re
 import socket
 import time
 
+import requests
+
 from evidencia.observability import ContextPool
 from evidencia.sources.base import Document, RemoteSource
+from evidencia.sources.errors import SourceUnavailable
 
 
 DOMAIN = re.compile(r"(?<![\w.-])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+pt\b", re.I)
@@ -44,7 +47,7 @@ class DnsPt(RemoteSource):
             while block := conn.recv(4096):
                 reply += block
                 if len(reply) > self.max_bytes:
-                    raise ValueError(f"{self.server[0]}: reply of more than {self.max_bytes} bytes")
+                    raise requests.RequestException(f"{self.server[0]}: reply of more than {self.max_bytes} bytes")
                 if time.monotonic() > deadline:
                     raise TimeoutError(f"{self.server[0]}: no complete reply in {self.timeout} s")
         text = reply.decode("utf-8", errors="replace")
@@ -57,6 +60,8 @@ class DnsPt(RemoteSource):
             if sep and value.strip():
                 fields.setdefault(key.strip(), []).append(value.strip())
         if "Domain" not in fields:
+            if not text.strip() or "limit exceeded" in text.casefold():
+                raise SourceUnavailable(f"{self.name}: no domain record: empty reply or query limit exceeded")
             raise ValueError(f"{self.server[0]}: no domain record in the reply for {domain}")
         first = lambda key: (fields.get(key) or [""])[0]
         day = lambda key: first(key).split(" ")[0]
