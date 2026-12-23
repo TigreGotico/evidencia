@@ -20,7 +20,7 @@ from evidencia.generators import PRESETS, build_generator
 from evidencia.gates import Gates, Verdict
 from evidencia.index import Collection, Passage, db_collection_name
 from evidencia.observability import ABSTENTIONS, ContextPool
-from evidencia.sources import Source, SourceFault, SourceUnavailable, build_sources
+from evidencia.sources import RemoteSource, Source, SourceFault, SourceUnavailable, build_sources
 from evidencia.store import Store
 
 LOG = logging.getLogger("evidencia")
@@ -159,6 +159,12 @@ class Evidencia:
                                     flaresolverr_url=self.config.flaresolverr_url,
                                     browserless_url=self.config.browserless_url)
         self.sources: dict[str, Source] = sources
+
+    def start(self):
+        """Read in threads what the sources are slow to read, so that no question of the service waits for it."""
+        for source in self.sources.values():
+            if isinstance(source, RemoteSource):
+                source.start()
 
     def _vector_db(self, width: int):
         plugin = load_embeddings_db_plugin(self.config.vector_db)

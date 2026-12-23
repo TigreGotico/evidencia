@@ -12,11 +12,28 @@ from importlib import resources
 NAME = re.compile(r"[A-ZÀ-Ý][\w-]*(?:\s+(?:(?:d[aeo]s?)\s+)?[A-ZÀ-Ý][\w-]*)*")  # a run of capitalised words, joined by de, da, do and their plurals
 # the text before the first word of a sentence: "", "Olá! ", "1. ", "Bom dia, " or "«"
 SENTENCE_START = re.compile(r"(?:^|[.!?:;,\n-])[\s¿¡\"'«(]*$")
+# countries, their adjectives and large cities abroad, folded. Cuba is also a Portuguese municipality
+FOREIGN = (r"brasil\w*|angola\w*|mocambi\w*|cabo.?verd\w*|guine\w*|timor\w*|sao tom\w*|santomense|macau|macaense|"
+           r"espanha|espanhol\w*|(?<!vila )franca|frances\w*|alemanha|alema\w*|italia\w*|inglaterra|ingles\w*|reino unido|britanic\w*|"
+           r"estados unidos|eua|american[oa]s?|suic\w*|belgica|belga\w*|holanda|holandes\w*|russia|russ[oa]s?|ucrania\w*|"
+           r"china|chines\w*|japao|japones\w*|india|indian[oa]s?|argentin\w*|mexic\w*|venezuel\w*|polonia|polac\w*|"
+           r"canada|canadian[oa]s?|australia\w*|austria\w*|suecia|suec[oa]s?|noruega|norueg\w+|dinamar\w+|finland\w+|irland\w+|"
+           r"grecia|greg[oa]s?|turquia|turc[oa]s?|marroc\w+|marroqu\w+|argeli\w+|egito|egipc\w+|africa do sul|sul.african\w+|"
+           r"chile\w*|colombi\w+|peru|peruan\w+|urugua\w+|paragua\w+|boliv\w+|equador\w*|coreia|corean\w+|israel\w*|"
+           r"romenia|romen[oa]s?|bulgar\w+|hungr\w+|hungar\w+|chequia|chec[oa]s?|eslov\w+|croac\w+|servia|luxemburg\w+|"
+           r"luanda|maputo|bissau|madrid|paris|londres|berlim|roma|washington|brasilia|sao paulo|rio de janeiro|onu")
 
 
 def fold(text: str) -> str:
     """The text in lower case and without accents: "Évora", "evora" and "ÉVORA" fold the same."""
     return "".join(c for c in unicodedata.normalize("NFD", text.casefold()) if not unicodedata.combining(c))
+
+
+@cache
+def common_places() -> frozenset[str]:
+    """The folded names of places that are also common words or person names."""
+    data = json.loads((resources.files("evidencia") / "locale" / "pt-places.json").read_text(encoding="utf-8"))
+    return frozenset(map(fold, data["capitalised_only"]))
 
 
 @cache
@@ -26,8 +43,7 @@ def gazetteer() -> tuple[dict[str, str], re.Pattern]:
     as Tomar, is left out of the pattern: a question names it with a capital letter."""
     data = json.loads((resources.files("evidencia") / "locale" / "pt-places.json").read_text(encoding="utf-8"))
     spelling = {fold(name): name for name in data["names"]}
-    common = {fold(word) for word in data["capitalised_only"]}
-    keys = sorted((key for key in spelling if key not in common), key=len, reverse=True)
+    keys = sorted((key for key in spelling if key not in common_places()), key=len, reverse=True)
     return spelling, re.compile(rf"\b(?:{'|'.join(map(re.escape, keys))})\b")
 
 

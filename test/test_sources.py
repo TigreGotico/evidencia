@@ -254,7 +254,7 @@ def test_arquivo_reads_the_extracted_text_and_cites_the_archived_copy():
 
 def test_commercial_use_is_cleared_only_for_the_openly_licensed_sources():
     assert {name for name, cls in CATALOG.items() if cls.commercial} == {
-        "pt.wikipedia", "pt.wikisource", "pt.wiktionary", "wikidata", "dicionario-aberto", "gleif"}
+        "pt.wikipedia", "pt.wikisource", "pt.wiktionary", "wikidata", "dicionario-aberto", "gleif", "parlamento"}
 
 
 def test_build_sources_refuses_an_unknown_name_and_sends_the_user_agent():

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 import time
 from dataclasses import dataclass
 from typing import Protocol
@@ -13,9 +14,9 @@ import requests
 from evidencia.index import Collection, Embed, Passage
 from evidencia.sources.breaker import Breaker
 from evidencia.sources.cache import CACHE_TTL, SingleFlightCache
-from evidencia.sources.errors import SourceFault, SourceUnavailable, classify
+from evidencia.sources.errors import SourceFault, SourceLoading, SourceUnavailable, classify
 from evidencia.sources.http import MAX_REMOTE_BYTES, decode_json, read
-from evidencia.sources.refresh import LISTS_TTL, Refreshed
+from evidencia.sources.refresh import LISTS_TTL, Refreshed, preloaded
 from evidencia.sources.text import NAME, SENTENCE_START, fold, gazetteer
 
 
@@ -64,6 +65,7 @@ class RemoteSource:
     cache_ttl = CACHE_TTL       # seconds the documents fetched for one question are reused
     lists_ttl = LISTS_TTL       # seconds a reference list is reused
     keep_stale = True           # a list that cannot be read again is kept, and the source answers from it
+    background = False          # whether threads read the slow lists: see start
 
     def __init__(self, http: requests.Session, stopwords: frozenset[str] = frozenset(), lang: str = "pt-PT",
                  timeout: float = 10.0, embed: Embed | None = None):
@@ -122,6 +124,19 @@ class RemoteSource:
     def fetch(self, question: str) -> list[Document]:
         raise NotImplementedError
 
+    def cache_key(self, question: str) -> str:
+        return " ".join(question.split())
+
+    def start(self):
+        """Read in a thread the lists that are too slow to read for a question, so no question waits for them."""
+        self.background = True
+        threading.Thread(target=self.preload, name=f"preload {self.name}", daemon=True).start()
+
+    def preload(self):
+        for attr in vars(type(self)).values():
+            if isinstance(attr, preloaded):
+                attr.load(self)
+
     def search(self, query: str, k: int) -> list[Passage]:
         """The top ``k`` passages, with repeated texts dropped: one page often repeats a line in two sections."""
         seen: set[str] = set()
@@ -136,13 +151,15 @@ class RemoteSource:
         """The documents for the question, from the cache when they are fresh. Requests for one question at the
         same time share one fetch. After BREAKER_FAILURES failures of the service in a row the source is paused.
         After the pause one request tries the service, and a failure pauses it again."""
-        key = " ".join(question.split())
+        key = self.cache_key(question)
         return self._cache.get(key, self.cache_ttl, self._breaker, lambda: self._fetch(question))
 
     def _fetch(self, question: str) -> Collection:
         start = time.monotonic()
         try:
             docs = self.fetch(question)
+        except SourceLoading:
+            raise       # the source is not down: its lists are still being read
         except Exception as e:
             error = classify(self.name, e)
             if isinstance(error, SourceFault):
