@@ -25,6 +25,7 @@ dependencies = [
     "ovos-solver-bm25-plugin>=0.1.4a1",
     "ovos-document-chunkers[pdf]>=1.0.0a1",
     "requests>=2.31",
+    "curl_cffi>=0.17.0",
     "unblock_requests[stealth]>=0.3.2a1",
     "pydantic>=2.9",
     "fastapi>=0.115",

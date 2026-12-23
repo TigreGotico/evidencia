@@ -1,7 +1,9 @@
 """Open defects, each as the behaviour its issue expects. A fix turns its test into a failure until the mark goes."""
 import contextlib
+import ipaddress
 import socket
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
@@ -176,7 +178,6 @@ def ingest_status(client, url):
     return client.post("/v1/collections/c/documents", json={"source": "x", "url": url}).status_code
 
 
-@pytest.mark.xfail(strict=True, reason=ISSUE + "28")
 def test_url_ingest_refuses_loopback_and_private_addresses(monkeypatch, loopback_urls):
     client = client_for(allow_url_ingest=True)
     statuses = {url: ingest_status(client, url) for url in loopback_urls}
@@ -190,3 +191,164 @@ def test_url_ingest_fetches_a_public_address(monkeypatch):
     Reached.urls = []
     assert ingest_status(client_for(allow_url_ingest=True), "http://93.184.215.14/x") == 200
     assert Reached.urls == ["http://93.184.215.14/x"]
+
+
+def resolves_to(monkeypatch, **hosts):
+    """Makes each named host of the example domain resolve to the addresses given for it."""
+    real = socket.getaddrinfo
+
+    def getaddrinfo(host, port, *args, **kwargs):
+        if host.removesuffix(".example") not in hosts:
+            return real(host, port, *args, **kwargs)
+        return [info for address in hosts[host.removesuffix(".example")]
+                for info in real(address, port, *args, **kwargs)]
+
+    monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
+
+
+class Redirecting(Reached):
+    """Redirects the first URL of ``moves`` and every URL it leads to; answers the others."""
+    moves: dict[str, str] = {}
+    pins: list[list[str]] = []
+
+    def get(self, url, **kwargs):
+        Redirecting.pins.append(self.curl_options[evidencia.api.CurlOpt.RESOLVE])
+        reply = super().get(url, **kwargs)
+        if url in Redirecting.moves:
+            reply.status_code, reply.headers = 302, {"location": Redirecting.moves[url]}
+        return reply
+
+
+@pytest.fixture
+def web_double(monkeypatch):
+    monkeypatch.setattr(evidencia.api.curl, "Session", Redirecting)
+    Reached.urls, Redirecting.moves, Redirecting.pins = [], {}, []
+    return Redirecting
+
+
+def refused(url, **cfg):
+    r = client_for(allow_url_ingest=True, **cfg).post("/v1/collections/c/documents", json={"source": "x", "url": url})
+    return r.status_code == 422 and "allow_private_url_ingest" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("host", [
+    "172.16.0.1", "172.31.255.254", "169.254.169.254", "100.64.0.1", "0.0.0.0", "224.0.0.1", "240.0.0.1",
+    "2130706433", "127.1", "[::]", "[::ffff:127.0.0.1]", "[::ffff:10.0.0.1]", "[fc00::1]", "[fe80::1]", "[ff02::1]",
+    "[64:ff9b::a00:1]", "[::ffff:224.0.0.1]",
+    "[fec0::1]", "[2002:7f00:1::1]", "192.0.0.8", "[3fff::1]",
+    "user:password@127.0.0.1", "93.184.215.14@127.0.0.1",
+])
+def test_url_ingest_refuses_an_address_that_is_not_public(web_double, host):
+    assert refused(f"http://{host}/x")
+    assert web_double.urls == []
+
+
+@pytest.mark.parametrize("addresses", [["10.1.2.3"], ["93.184.215.14", "127.0.0.1"], ["::1"]])
+def test_url_ingest_refuses_a_name_with_any_private_address(monkeypatch, web_double, addresses):
+    resolves_to(monkeypatch, internal=addresses)
+    assert refused("https://internal.example/x")
+    assert web_double.urls == []
+
+
+@pytest.mark.parametrize("location", ["http://127.0.0.1/x", "//127.0.0.1/x", "http://internal.example/x"])
+def test_url_ingest_refuses_a_redirect_to_a_private_address(monkeypatch, web_double, location):
+    resolves_to(monkeypatch, public=["93.184.215.14"], internal=["192.168.1.1"])
+    web_double.moves = {"http://public.example/a": "http://public.example/b", "http://public.example/b": location}
+    assert refused("http://public.example/a")
+    assert web_double.urls == ["http://public.example/a", "http://public.example/b"]
+
+
+def test_url_ingest_fetches_a_public_name_pinned_to_the_checked_addresses(monkeypatch, web_double):
+    resolves_to(monkeypatch, public=["93.184.215.14", "2606:2800:21f:cb07:6820:80da:af6b:8b2c"])
+    assert ingest_status(client_for(allow_url_ingest=True), "https://public.example/x") == 200
+    assert web_double.pins == [["*:443:93.184.215.14,[2606:2800:21f:cb07:6820:80da:af6b:8b2c]"]]
+
+
+def test_url_ingest_connects_to_the_resolved_address_without_a_proxy(monkeypatch, loopback_urls):
+    # curl cannot look .example names up, so only the pinned address can answer
+    resolves_to(monkeypatch, pinned=["127.0.0.1"])
+    for name in ("http_proxy", "all_proxy"):
+        monkeypatch.setenv(name, "http://127.0.0.1:1")
+    monkeypatch.delenv("no_proxy", raising=False)
+    client = client_for(allow_url_ingest=True, allow_private_url_ingest=True)
+    assert ingest_status(client, loopback_urls[0].replace("127.0.0.1", "pinned.example")) == 200
+
+
+def test_url_ingest_hands_curl_the_url_as_it_was_checked(web_double):
+    assert ingest_status(client_for(allow_url_ingest=True), "http://93.184.215.14\t/x?q=1#part") == 200
+    assert web_double.urls == ["http://93.184.215.14/x?q=1"]
+
+
+@pytest.mark.parametrize("url", ["file://localhost/etc/hostname", "ftp://93.184.215.14/x", "93.184.215.14/x",
+                                 "http://[/x", "http://93.184.215.14:99999/x"])
+def test_url_ingest_takes_only_valid_http_urls(web_double, url):
+    client = client_for(allow_url_ingest=True, allow_private_url_ingest=True)
+    assert ingest_status(client, url) == 422
+    assert web_double.urls == []
+
+
+def test_a_request_cannot_allow_private_addresses_for_itself(web_double):
+    body = {"source": "x", "url": "http://127.0.0.1/x", "allow_private_url_ingest": True}
+    assert client_for(allow_url_ingest=True).post("/v1/collections/c/documents", json=body).status_code == 422
+    assert web_double.urls == []
+
+
+@pytest.mark.parametrize("host", ["[2002:7f00:1::1]", "[2001:0:4136:e378:8000:63bf:80ff:fffe]"])
+def test_url_ingest_refuses_loopback_carried_in_an_address_that_python_calls_global(monkeypatch, web_double, host):
+    # as older Python releases do for 6to4 and Teredo
+    monkeypatch.setattr(ipaddress.IPv6Address, "is_global", property(lambda self: True))
+    assert refused(f"http://{host}/x")
+    assert web_double.urls == []
+
+
+@pytest.mark.parametrize("redirected", [False, True])
+def test_url_ingest_refuses_a_host_with_two_at_signs(monkeypatch, web_double, redirected):
+    resolves_to(monkeypatch, public=["93.184.215.14"])
+    url = "http://a@b@public.example/x"
+    if redirected:
+        web_double.moves = {"http://public.example/a": url}
+        url = "http://public.example/a"
+    r = client_for(allow_url_ingest=True).post("/v1/collections/c/documents", json={"source": "x", "url": url})
+    assert (r.status_code, r.json()["detail"]) == (422, "the URL is not valid")
+    assert web_double.urls == ([url] if redirected else [])
+
+
+def test_url_ingest_answers_502_to_any_curl_error(monkeypatch):
+    class Broken(Reached):
+        def get(self, url, **kwargs):
+            raise evidencia.api.CurlError("broken")
+
+    monkeypatch.setattr(evidencia.api.curl, "Session", Broken)
+    assert ingest_status(client_for(allow_url_ingest=True), "http://93.184.215.14/x") == 502
+
+
+@pytest.mark.parametrize("redirects, status", [(5, 200), (6, 422)])
+def test_url_ingest_follows_at_most_five_redirects(web_double, redirects, status):
+    urls = [f"http://93.184.215.14/{i}" for i in range(redirects + 1)]
+    web_double.moves = dict(zip(urls, urls[1:]))
+    assert ingest_status(client_for(allow_url_ingest=True), urls[0]) == status
+
+
+@pytest.mark.parametrize("first_hop, timeouts", [(3, [28, 23, 18]), (40, [28, 0.001, 0.001])])
+def test_url_ingest_has_one_deadline_for_lookups_and_redirects(monkeypatch, web_double, first_hop, timeouts):
+    clock, given = [0.0], []
+    resolves_to(monkeypatch, public=["93.184.215.14"])
+    resolve = socket.getaddrinfo
+
+    def slow_lookup(*args, **kwargs):
+        clock[0] += 2
+        return resolve(*args, **kwargs)
+
+    class Slow(web_double):
+        def get(self, url, **kwargs):
+            given.append(kwargs["timeout"])
+            clock[0] += first_hop if len(given) == 1 else 3
+            return super().get(url, **kwargs)
+
+    monkeypatch.setattr(socket, "getaddrinfo", slow_lookup)
+    monkeypatch.setattr(evidencia.api, "time", SimpleNamespace(monotonic=lambda: clock[0], perf_counter=time.perf_counter))
+    monkeypatch.setattr(evidencia.api.curl, "Session", Slow)
+    urls = [f"http://public.example/{i}" for i in range(3)]
+    web_double.moves = dict(zip(urls, urls[1:]))
+    assert ingest_status(client_for(allow_url_ingest=True), urls[0]) == 200
+    assert given == timeouts

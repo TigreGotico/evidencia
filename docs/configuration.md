@@ -46,6 +46,7 @@ An unknown key stops the service when it starts, with an error that names the ke
 | `generator_config` | `{}` | Settings for the chat model: `api_url`, `model`, `key`, `max_tokens`, `temperature`, `timeout`, and `effort` for Claude. For a plugin, its own settings, and evidencia adds a `system_prompt` unless you set one |
 | `api_key` | none | Bearer token that every `/v1` call must send. An empty string is an error: leave the key out to run without a token |
 | `allow_url_ingest` | `false` | Lets clients make the service fetch a URL. Refer to [Documents](documents.md) |
+| `allow_private_url_ingest` | `false` | Lets a URL that a client sends lead to a private, loopback or reserved address. For local use. A request cannot set it. Refer to [Documents](documents.md#url-ingestion) |
 | `max_document_bytes` | `20000000` | Largest document accepted, in bytes |
 | `data_dir` | none | Folder that keeps the collections across restarts. Without it, collections are in memory. Refer to [Documents](documents.md) |
 | `embedding_model` | none | A model2vec model for hybrid retrieval, for example `minishlab/potion-multilingual-128M`. Without it, retrieval is BM25 only. Needs the `hybrid` extra |

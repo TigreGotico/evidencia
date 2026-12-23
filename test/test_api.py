@@ -225,7 +225,7 @@ def test_models_lets_another_instance_report_reachable():
 
 @pytest.fixture
 def web():
-    """A real HTTP server for URL ingestion: /big streams 1 MB, /moved redirects, /page is a small page."""
+    """A real HTTP server for URL ingestion: /big streams 1 MB, /moved and /loop redirect, /page is a small page."""
     import threading
     import time
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer as HTTPServer
@@ -238,6 +238,11 @@ def web():
             if self.path == "/moved":
                 self.send_response(302)
                 self.send_header("location", "/page")
+                self.end_headers()
+                return
+            if self.path == "/loop":
+                self.send_response(307)
+                self.send_header("location", "/loop")
                 self.end_headers()
                 return
             if self.path == "/slowhead":
@@ -269,12 +274,14 @@ def web():
     httpd.shutdown()
 
 
-def test_url_ingest_limits_size_and_refuses_redirects(web):
-    c = client_for(allow_url_ingest=True, max_document_bytes=1000)
+def test_url_ingest_limits_size_and_follows_redirects(web):
+    c = client_for(allow_url_ingest=True, allow_private_url_ingest=True, max_document_bytes=1000)
     ingest = lambda path: c.post("/v1/collections/geo/documents", json={"source": path, "url": web + path})
     assert ingest("/page").json()["passages"] == 1
     assert ingest("/big").status_code == 413
-    assert ingest("/moved").status_code == 422
+    assert ingest("/moved").json()["passages"] == 1
+    r = ingest("/loop")
+    assert r.status_code == 422 and r.json()["detail"] == "the URL redirects too many times"
     r = c.post("/v1/collections/geo/documents", json={"source": "x", "url": "http://127.0.0.1:1/"})
     assert r.status_code == 502 and r.json() == {"detail": "could not fetch the URL", "error": {"message": "could not fetch the URL"}}
 
@@ -301,14 +308,14 @@ def test_every_gated_response_carries_the_select_threshold(client):
 
 
 def test_url_without_charset_is_utf8(web):
-    c = client_for(allow_url_ingest=True)
+    c = client_for(allow_url_ingest=True, allow_private_url_ingest=True)
     assert c.post("/v1/collections/geo/documents", json={"source": "p", "url": web + "/bare"}).status_code == 200
     body = c.post("/v1/retrieve", json={"collection": "geo", "question": "capital", "k": 1}).json()
     assert body["passages"][0]["text"] == "Lisboa é a capital."
 
 
 def test_a_document_fetched_by_url_cites_its_url(web):
-    c = client_for(allow_url_ingest=True)
+    c = client_for(allow_url_ingest=True, allow_private_url_ingest=True)
     c.post("/v1/collections/geo/documents", json={"source": "page", "url": web + "/page"})
     body = c.post("/v1/retrieve", json={"collection": "geo", "question": "capital", "k": 1}).json()
     assert body["passages"][0]["url"] == web + "/page"
@@ -331,7 +338,7 @@ def test_a_url_that_trickles_is_stopped_at_the_fetch_deadline(web, monkeypatch):
     import time
     import evidencia.api
     monkeypatch.setattr(evidencia.api, "URL_FETCH_TIMEOUT", 0.5)
-    c = client_for(allow_url_ingest=True)
+    c = client_for(allow_url_ingest=True, allow_private_url_ingest=True)
     started = time.monotonic()
     r = c.post("/v1/collections/geo/documents", json={"source": "slow", "url": web + "/slow"})
     assert r.status_code == 502 and time.monotonic() - started < 2.0
@@ -341,7 +348,7 @@ def test_a_url_that_sends_its_headers_slowly_is_stopped_at_the_fetch_deadline(we
     import time
     import evidencia.api
     monkeypatch.setattr(evidencia.api, "URL_FETCH_TIMEOUT", 0.5)
-    c = client_for(allow_url_ingest=True)
+    c = client_for(allow_url_ingest=True, allow_private_url_ingest=True)
     started = time.monotonic()
     r = c.post("/v1/collections/geo/documents", json={"source": "slow", "url": web + "/slowhead"})
     assert r.status_code == 502 and time.monotonic() - started < 2.0
