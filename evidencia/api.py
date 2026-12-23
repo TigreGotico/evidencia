@@ -12,7 +12,7 @@ import time
 from importlib import resources
 from pathlib import PurePath
 from urllib.parse import quote
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from curl_cffi import requests as curl
 from curl_cffi.const import CurlECode, CurlOpt
@@ -22,7 +22,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field, ValidationError, model_validator
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from evidencia import __version__
+from evidencia import __version__, protocol
 from evidencia.config import REQUEST_SIZES, THRESHOLDS, Config
 from evidencia.decision import DecisionRejected, DecisionUnavailable
 from evidencia.index import FORMATS
@@ -37,6 +37,7 @@ URL_FETCH_TIMEOUT = 30.0    # seconds for the whole download of a document fetch
 MAX_QUESTION = 2000         # characters in a question
 MAX_TEXT = 20_000           # characters in an answer or one evidence passage sent for a grounding check
 # a method outside this set is counted as "other", so a client cannot add metric series
+NOT_SYSTEM_ONE = "a System One request needs a state and at least one question"
 METHODS = {"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
 EXTENSIONS = {".txt": "text", ".md": "markdown", ".markdown": "markdown", ".html": "html", ".htm": "html", ".pdf": "pdf"}
 
@@ -452,10 +453,37 @@ def create_app(config: Config | None = None, engine: Evidencia | None = None) ->
     @app.post("/v1/systemone", dependencies=[Depends(auth)])
     def systemone(body: dict):
         """The decision backend itself, so one instance with a GPU can serve the model to others."""
-        state, questions = body.get("state"), body.get("questions")
-        if state is None or not isinstance(questions, dict) or not questions:
-            raise HTTPException(422, "a System One request needs a state and at least one question")
-        return {"model": body.get("model", "kev-latest"), "answers": engine.decision.ask(state, questions)}
+        try:
+            req = protocol.Request.model_validate(body)
+        except ValidationError:
+            raise HTTPException(422, NOT_SYSTEM_ONE) from None
+        return {"model": req.model, "answers": engine.decision.ask(req.state, req.questions)}
+
+    @app.post("/v1/systemone/batch", dependencies=[Depends(auth)])
+    def systemone_batch(body: list[Any]):
+        """``/v1/systemone`` for a list of requests; a refused one has an error object in its place."""
+        try:
+            items = protocol.BatchRequest.model_validate(body).root
+        except ValidationError as e:
+            # the message alone: the default error reply echoes the whole list
+            raise HTTPException(422, e.errors()[0]["msg"]) from None
+        parsed = []
+        for item in items:
+            try:
+                parsed.append(protocol.Request.model_validate(item))
+            except ValidationError:
+                parsed.append(None)
+        answers = iter(engine.decision.ask_many([(r.state, r.questions) for r in parsed if r]))
+        replies = []
+        for r in parsed:
+            if r is None:
+                replies.append(protocol.ItemError(status=422, message=NOT_SYSTEM_ONE))
+            elif isinstance(answer := next(answers), DecisionRejected):
+                LOG.warning("decision model rejected a request: %s", answer)
+                replies.append(protocol.ItemError(status=422, message="decision model rejected the request"))
+            else:
+                replies.append(protocol.Reply(model=r.model, answers=answer))
+        return replies
 
     @app.post("/v1/check/grounding", dependencies=[Depends(auth)])
     def check_grounding(body: GroundingIn):

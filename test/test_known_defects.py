@@ -1,5 +1,4 @@
 """Open defects, each as the behaviour its issue expects. A fix turns its test into a failure until the mark goes."""
-import contextlib
 import socket
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -107,32 +106,30 @@ def test_documents_added_one_by_one_are_all_found_also_after_a_restart(tmp_path)
         assert [p.source for p in col.search("capital Portugal", 1)] == ["geo.txt"]
 
 
-@pytest.mark.xfail(strict=True, reason=ISSUE + "27")
 def test_a_batch_of_states_goes_to_the_decision_server_in_one_request(monkeypatch):
     posts = []
 
     class Reply:
         status_code = 200
 
-        def __init__(self, questions):
-            self.questions = questions
+        def __init__(self, body):
+            self.body = body
 
         def raise_for_status(self):
             pass
 
         def json(self):
-            return {"answers": {q: {"type": "noul", "noul": 0.5} for q in self.questions}}
+            answers = {"answers": {"select": {"type": "noul", "noul": 0.5}}}
+            return [answers] * len(self.body) if isinstance(self.body, list) else answers
 
     class Session:
-        def post(self, url, json=None, data=None, **kwargs):
-            posts.append(json or data)
-            return Reply(json.get("questions", {}) if json else {})
+        def post(self, url, json, **kwargs):
+            posts.append(json)
+            return Reply(json)
 
     monkeypatch.setattr(evidencia.decision.requests, "Session", Session)
     items = [({"passage": f"trecho-{i}"}, {"select": {"type": "noul"}}) for i in range(8)]
-    # the reply schema of a batch is the fix's to define, so only the requests are counted
-    with contextlib.suppress(Exception):
-        HttpDecision("http://decision").ask_many(items)
+    assert len(HttpDecision("http://decision").ask_many(items)) == 8
     assert len(posts) == 1
     assert all(f"trecho-{i}" in str(posts[0]) for i in range(8))
 

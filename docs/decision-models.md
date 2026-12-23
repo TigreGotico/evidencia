@@ -1,11 +1,11 @@
-<!-- agent-hint: Backed by evidencia/decision.py (HttpDecision, LocalDecision, REJECTED_STATUS) and DecisionConfig in evidencia/config.py. The licence statements are legal facts: never soften the non-commercial terms of Jevásio. The grounding probabilities in the comparison table come from a measured probe; re-measure before changing them. -->
+<!-- agent-hint: Backed by evidencia/protocol.py (the wire models), evidencia/decision.py (HttpDecision, LocalDecision, BATCH), the /v1/systemone routes in evidencia/api.py and DecisionConfig in evidencia/config.py. The licence statements are legal facts: never soften the non-commercial terms of Jevásio. The grounding probabilities in the comparison table come from a measured probe; re-measure before changing them. -->
 
 # Decision models
 
 The decision model answers the gate questions. evidencia works with any model that uses the System One request shape, through one of two backends:
 
 - **Local:** the model runs inside the evidencia process. This needs the `local` extra.
-- **HTTP:** evidencia sends each question to a decision server.
+- **HTTP:** evidencia sends the questions to a decision server.
 
 ## Models
 
@@ -53,6 +53,51 @@ The response maps each question to its answer:
 
 `noul` must be a number from 0 to 1. evidencia treats any other value as a malformed reply.
 
+### Batch requests
+
+The select gate asks one question about each passage. evidencia sends them to `POST /v1/systemone/batch` as a list of single requests, at most 16 in each call. This is the number of states in one forward pass of the local model. A batch request:
+
+```json
+[
+  {
+    "state": {"question": "Qual é a capital de Portugal?", "passage": "Lisboa é a capital de Portugal."},
+    "model": "kev-latest",
+    "questions": {"select": {"type": "noul", "instructions": "..."}}
+  },
+  {
+    "state": {"question": "Qual é a capital de Portugal?", "passage": "..."},
+    "model": "kev-latest",
+    "questions": {"select": {"type": "noul", "instructions": "..."}}
+  }
+]
+```
+
+The reply is a list of the same length, in the order of the requests. Each item is a reply, or an error object for a request that the server refuses:
+
+```json
+[
+  {"model": "kev-latest", "answers": {"select": {"type": "noul", "noul": 0.9312}}},
+  {"status": 422, "message": "decision model rejected the request"}
+]
+```
+
+`status` is 400, 413 or 422, and the error applies to its request only. A server that cannot answer a request for another reason fails the whole call with an error status. A reply item with a field that is not shown here is malformed. The reply is positional, so evidencia cannot detect a server that reorders it.
+
+A batch request holds at most 64 requests; the service returns 422 to a longer list. The wait for the reply is `decision.timeout` for each state in the batch.
+
+An error status for the whole call has these effects:
+
+| Status | Effect |
+| --- | --- |
+| 404 or 405 | The server has no batch route. See below |
+| 413 | evidencia sends each state of this batch alone, once, to `/v1/systemone`. Later batches use the batch route |
+| 400 or 422 | Each state of the batch is refused |
+| A redirect or any other status | The backend is unavailable. evidencia does not follow redirects |
+
+A server does not have to provide the batch route. When the batch path returns 404 or 405, evidencia logs one warning. Then it sends one `/v1/systemone` request for each state, up to `decision.workers` at a time, until it restarts.
+
+The models of the wire format are in `evidencia/protocol.py`.
+
 ## Local backend
 
 ```toml
@@ -77,22 +122,22 @@ backend = "http"
 url = "http://127.0.0.1:8008"   # the server root
 key = "secret"                  # optional bearer token
 model = "kev-latest"            # model name sent in each request
-timeout = 30
+timeout = 30                    # seconds for each state in a request
 ```
 
-evidencia sends `POST {url}/v1/systemone` for each question, and `GET {url}/v1/models` for health checks. The server decides which checkpoint answers.
+evidencia sends the select questions to `POST {url}/v1/systemone/batch`, each other question to `POST {url}/v1/systemone`, and `GET {url}/v1/models` for health checks. The server decides which checkpoint answers.
 
 evidencia sorts the server's replies as follows:
 
 | Reply | Treated as |
 | --- | --- |
 | 200 with an answer for every question | An answer |
-| 400, 413 or 422 | A refusal. The gate that asked abstains. Refer to [Gates](gates.md) |
-| Any other error status, no connection, a timeout, or a malformed body | The backend is unavailable. `fail_open` applies |
+| 400, 413 or 422, for a call or for one item of a batch | A refusal. The gate that asked abstains. For a whole batch call, see [Batch requests](#batch-requests). Refer to [Gates](gates.md) |
+| A redirect, any other error status, no connection, a timeout, or a malformed body, such as a batch reply of the wrong length | The backend is unavailable. `fail_open` applies |
 
 ## One instance as the backend of another
 
-An evidencia instance serves its own decision model on `POST /v1/systemone` and names it on `GET /v1/models`. A second instance can use the first as its HTTP backend:
+An evidencia instance serves its own decision model on `POST /v1/systemone` and `POST /v1/systemone/batch`, and names it on `GET /v1/models`. A second instance can use the first as its HTTP backend:
 
 ```toml
 [decision]

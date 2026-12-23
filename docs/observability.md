@@ -18,7 +18,7 @@ curl -si localhost:8080/v1/context -H 'Authorization: Bearer <key>' -H 'Content-
 x-request-id: support-4711
 ```
 
-The HTTP decision backend gets the same id in the `X-Request-ID` header of each `/v1/systemone` request. An evidencia instance that serves `/v1/systemone` to other instances therefore logs the id of the question that started the call.
+The HTTP decision backend gets the same id in the `X-Request-ID` header of each `/v1/systemone` and `/v1/systemone/batch` request. An evidencia instance that serves `/v1/systemone` to other instances therefore logs the id of the question that started the call.
 
 ## Log format
 

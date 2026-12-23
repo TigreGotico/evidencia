@@ -96,7 +96,7 @@ If the backend becomes unavailable after the chat model wrote the answer, `fail_
 - A refused sufficiency question makes the answer abstain at `sufficient`.
 - A refused grounding question makes the answer abstain at `grounded`.
 - In `/v1/retrieve`, a refused passage has `p_select` `null`.
-- A direct call to `/v1/check/grounding` or `/v1/systemone` that the model refuses returns 422.
+- A direct call to `/v1/check/grounding` or `/v1/systemone` that the model refuses returns 422. `/v1/systemone/batch` returns an error object with status 422 in the place of the refused request.
 
 ## The gates field
 

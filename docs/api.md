@@ -29,6 +29,7 @@ Send `X-Request-ID` with a request to find its log lines. Every reply has the id
 | `POST /v1/vector_stores/{collection}/search` | The selected passages as an OpenAI vector store search. Refer to [Vendor APIs](vendor-apis.md) |
 | `POST /v1/check/grounding` | Checks an answer that you wrote |
 | `POST /v1/systemone` | Answers System One questions with this instance's decision model |
+| `POST /v1/systemone/batch` | The same for a list of System One requests |
 | `GET /v1/models` | Names the model that `/v1/systemone` serves |
 | `GET /v1/status` | Returns the backend, the chat model, the thresholds, the retrieval settings and the enabled sources |
 | `GET /health` | Returns whether the service and its decision backend are reachable. Needs no token |
@@ -262,7 +263,7 @@ This call does not apply `fail_open`. When the backend is unavailable, it return
 
 ## System One
 
-`POST /v1/systemone` takes a System One request and returns the answers from this instance's decision model. `GET /v1/models` returns `{"models": [{"name": "<model>"}]}`. Refer to [Decision models](decision-models.md).
+`POST /v1/systemone` takes a System One request and returns the answers from this instance's decision model. `POST /v1/systemone/batch` takes a list of these requests and returns a list of replies in the same order. A refused request has an error object in its place, so the call returns 200. A body that is not a list, or a list of more than 64 requests, returns 422. `GET /v1/models` returns `{"models": [{"name": "<model>"}]}`. Refer to [Decision models](decision-models.md).
 
 ## Status and health
 

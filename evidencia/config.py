@@ -25,7 +25,7 @@ class DecisionConfig:
     device: str = "auto"                 # local: auto, cpu, cuda or mps
     dtype: str | None = None             # local: bf16 or fp32; default bf16 on CUDA, fp32 elsewhere
     timeout: float = 30.0
-    workers: int = 4                     # http: select questions sent at the same time
+    workers: int = 4                     # http: requests at the same time to a server with no batch route
 
     def build(self):
         from evidencia.decision import HttpDecision, LocalDecision

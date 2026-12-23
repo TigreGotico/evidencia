@@ -281,9 +281,10 @@ def test_the_decision_request_carries_the_request_id():
             pass
 
         def do_POST(self):
-            self.rfile.read(int(self.headers["content-length"]))
-            seen.append(self.headers.get("x-request-id"))
-            data = json.dumps({"answers": {"select": {"type": "noul", "noul": 0.5}}}).encode()
+            items = json.loads(self.rfile.read(int(self.headers["content-length"])))
+            seen.append((self.path, self.headers.get("x-request-id")))
+            data = json.dumps([{"answers": {"select": {"type": "noul", "noul": ord(i["state"]["passage"]) / 1000}}}
+                               for i in items]).encode()
             self.send_response(200)
             self.send_header("content-length", str(len(data)))
             self.end_headers()
@@ -292,17 +293,18 @@ def test_the_decision_request_carries_the_request_id():
     httpd = HTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     try:
-        decision = HttpDecision(f"http://127.0.0.1:{httpd.server_port}", workers=2)
-        items = [({"question": Q, "passage": p}, {"select": {"type": "noul"}}) for p in ("a", "b", "c")]
-        decision.ask_many(items)
+        decision = HttpDecision(f"http://127.0.0.1:{httpd.server_port}")
+        items = [({"question": Q, "passage": p}, {"select": {"type": "noul"}}) for p in "abc"]
+        unnamed = decision.ask_many(items)
         token = REQUEST_ID.set("dec-5")
         try:
-            decision.ask_many(items)
+            named = decision.ask_many(items)
         finally:
             REQUEST_ID.reset(token)
     finally:
         httpd.shutdown()
-    assert seen == [None] * 3 + ["dec-5"] * 3
+    assert [a["select"]["noul"] for a in unnamed + named] == [0.097, 0.098, 0.099] * 2
+    assert seen == [("/v1/systemone/batch", None), ("/v1/systemone/batch", "dec-5")]
 
 
 @pytest.mark.parametrize("key, value", [("log_format", "xml"), ("log_level", "LOUD"), ("log_level", 10)])
