@@ -2,22 +2,27 @@
 
 Requests and answers use the System One shape: each question is a ``noul``
 (yes/no probability), a ``choice`` or a ``score``. ``HttpDecision`` talks to any
-server that implements ``POST /v1/systemone``; ``LocalDecision`` runs a Kev-family
+server that implements ``POST /v1/systemone``, and sends many states in one request to
+a server that also has ``/v1/systemone/batch``; ``LocalDecision`` runs a Kev-family
 checkpoint in this process.
 """
 from __future__ import annotations
 
+import logging
 import threading
-from typing import Any, Protocol
+from typing import Any, Protocol, get_args
 
 import requests
 
 from evidencia.observability import REQUEST_ID, ContextPool
+from evidencia.protocol import BatchReply, ItemError, RefusedStatus, Reply
+
+LOG = logging.getLogger("evidencia")
 
 DEFAULT_MODEL = "kev-latest"
-# statuses that refuse the request content; an auth or routing error means the backend is unusable instead
-REJECTED_STATUS = {400, 413, 422}
-BATCH = 16      # states in one forward pass of the local model
+REJECTED_STATUS = set(get_args(RefusedStatus))
+# states in one forward pass of the local model, and so in one batch request: a server running it answers in one pass
+BATCH = 16
 
 
 class DecisionUnavailable(RuntimeError):
@@ -58,6 +63,7 @@ class HttpDecision:
         self._local = threading.local()     # a session for each worker thread of ask_many
         self._pool: ContextPool | None = None
         self._pool_lock = threading.Lock()
+        self._batch_route = True    # False once the server turns out to have no batch route
 
     @property
     def _headers(self) -> dict[str, str]:
@@ -70,7 +76,44 @@ class HttpDecision:
         return self._ask(self.session, state, questions)
 
     def ask_many(self, items: list[tuple[Any, dict[str, dict]]]) -> list[dict[str, dict] | DecisionRejected]:
-        """One request per state, up to ``workers`` at a time, so a server that batches can answer them together."""
+        """One batch request for each BATCH states. A server without the batch route, or one that finds a batch
+        too large, gets one request per state."""
+        out = []
+        for start in range(0, len(items), BATCH):
+            chunk = items[start:start + BATCH]
+            answers = self._ask_batch(chunk) if self._batch_route else None
+            out += self._ask_each(chunk) if answers is None else answers
+        return out
+
+    def _ask_batch(self, items: list) -> list[dict[str, dict] | DecisionRejected] | None:
+        """The answers of one batch request, or None when the states are to be asked one by one."""
+        body = [{"state": state, "model": self.model, "questions": questions} for state, questions in items]
+        # the server answers once for all the states, so the wait for the reply is that of each of them
+        resp = self._post(self.session, "/v1/systemone/batch", body, (self.timeout, self.timeout * len(items)))
+        if resp.status_code in (404, 405):
+            with self._pool_lock:
+                if self._batch_route:
+                    self._batch_route = False
+                    LOG.warning("%s has no /v1/systemone/batch (%s); sending one request per state",
+                                self.url, resp.status_code)
+            return None
+        if resp.status_code == 413:     # too large as a whole: each state alone may fit
+            return None
+        # a refusal of the batch as a whole refuses each state: it must not count as an outage, which opens the gates
+        if resp.status_code in REJECTED_STATUS:
+            return [DecisionRejected(f"{self.url}: {resp.status_code} {resp.text[:200]}") for _ in items]
+        try:
+            resp.raise_for_status()
+            replies = BatchReply.model_validate(resp.json()).root
+        except (requests.RequestException, ValueError) as e:
+            raise DecisionUnavailable(f"{self.url}: {e}") from e
+        if len(replies) != len(items):
+            raise DecisionUnavailable(f"{self.url}: {len(replies)} replies to {len(items)} requests")
+        return [DecisionRejected(f"{self.url}: {reply.status} {reply.message[:200]}") if isinstance(reply, ItemError)
+                else self._complete(reply.answers, questions) for reply, (_, questions) in zip(replies, items)]
+
+    def _ask_each(self, items: list) -> list[dict[str, dict] | DecisionRejected]:
+        """One request per state, up to ``workers`` at a time."""
         def one(item):
             if (session := getattr(self._local, "session", None)) is None:
                 session = self._local.session = requests.Session()
@@ -85,26 +128,33 @@ class HttpDecision:
                 self._pool = ContextPool(self.workers, thread_name_prefix="decision")
         return list(self._pool.map(one, items))
 
-    def _ask(self, session: requests.Session, state: Any, questions: dict[str, dict]) -> dict[str, dict]:
-        body = {"state": state, "model": self.model, "questions": questions}
+    def _post(self, session: requests.Session, path: str, body: dict | list,
+              timeout: float | tuple[float, float]) -> requests.Response:
+        # a redirect is not followed: the status of another page must not pass for that of the decision server
         try:
-            resp = session.post(f"{self.url}/v1/systemone", json=body, headers=self._headers, timeout=self.timeout)
+            resp = session.post(f"{self.url}{path}", json=body, headers=self._headers, timeout=timeout,
+                                allow_redirects=False)
         except requests.RequestException as e:
             raise DecisionUnavailable(f"{self.url}: {e}") from e
+        if 300 <= resp.status_code < 400:
+            raise DecisionUnavailable(f"{self.url}: {path} redirects with {resp.status_code}")
+        return resp
+
+    def _ask(self, session: requests.Session, state: Any, questions: dict[str, dict]) -> dict[str, dict]:
+        body = {"state": state, "model": self.model, "questions": questions}
+        resp = self._post(session, "/v1/systemone", body, self.timeout)
         if resp.status_code in REJECTED_STATUS:
             raise DecisionRejected(f"{self.url}: {resp.status_code} {resp.text[:200]}")
         try:
             resp.raise_for_status()
-            answers = resp.json()["answers"]
-        except (requests.RequestException, ValueError, KeyError, TypeError) as e:
+            answers = Reply.model_validate(resp.json()).answers
+        except (requests.RequestException, ValueError) as e:
             raise DecisionUnavailable(f"{self.url}: {e}") from e
-        if not isinstance(answers, dict):
-            raise DecisionUnavailable(f"{self.url}: answers of the wrong shape: {str(answers)[:200]}")
-        missing = set(questions) - set(answers)
-        if missing:
+        return self._complete(answers, questions)
+
+    def _complete(self, answers: dict[str, dict], questions: dict[str, dict]) -> dict[str, dict]:
+        if missing := set(questions) - set(answers):
             raise DecisionUnavailable(f"{self.url}: no answer for {sorted(missing)}")
-        if not all(isinstance(answers[q], dict) for q in questions):
-            raise DecisionUnavailable(f"{self.url}: answers of the wrong shape: {str(answers)[:200]}")
         return answers
 
     def describe(self) -> dict[str, Any]:

@@ -77,8 +77,8 @@ These go in the `[decision]` table. Refer to [Decision models](decision-models.m
 | `url` | `http://127.0.0.1:8008` | HTTP: the server root |
 | `key` | none | HTTP: bearer token for the decision server |
 | `model` | `kev-latest` | HTTP: model name sent in each request |
-| `timeout` | `30` | HTTP: seconds to wait for each reply |
-| `workers` | `4` | HTTP: select questions sent at the same time. A server that batches its requests answers them in one pass |
+| `timeout` | `30` | HTTP: seconds for each state. evidencia waits this long to connect, and for a reply this long for each state in the request: 16 times this for a batch of 16 |
+| `workers` | `4` | HTTP: select questions sent at the same time to a server that has no [batch route](decision-models.md#batch-requests) |
 
 The default backend is `http`. To run the default model inside the service, set `backend = "local"`.
 

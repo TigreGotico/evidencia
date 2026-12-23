@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 from conftest import DOC, StubChat, StubDecision
 from evidencia import Config, Evidencia
 from evidencia.api import create_app
+from evidencia.protocol import MAX_BATCH_REQUESTS
 
 Q = "Qual é a capital de Portugal?"
 
@@ -148,6 +149,16 @@ def test_delete_document(client):
     assert client.delete("/v1/collections/geo/documents/geo.txt").status_code == 404
 
 
+class Through:
+    """A TestClient as the session of an HttpDecision: it takes follow_redirects, not requests' allow_redirects."""
+
+    def __init__(self, client):
+        self.client = client
+
+    def post(self, url, allow_redirects, **kwargs):
+        return self.client.post(url, follow_redirects=allow_redirects, **kwargs)
+
+
 def test_systemone_passthrough_serves_another_instance():
     """A second instance with the HTTP backend can use the first one as its decision server."""
     from evidencia import HttpDecision
@@ -160,8 +171,62 @@ def test_systemone_passthrough_serves_another_instance():
     assert front.post("/v1/systemone", json={"state": {}, "questions": {}},
                       headers={"Authorization": "Bearer k"}).status_code == 422
     remote = HttpDecision("http://testserver", key="k")
-    remote.session = front
+    remote.session = Through(front)
     assert remote.ask({"answer": "x"}, q) == {"grounded": {"type": "noul", "noul": 0.3}}
+
+
+def test_systemone_batch_serves_another_instance_and_refuses_one_state_alone():
+    from evidencia import HttpDecision
+    from evidencia.decision import DecisionRejected
+    decision = StubDecision()
+    front = client_for(decision=decision, api_key="k")
+    q = {"select": {"type": "noul", "instructions": "?"}}
+    states = [{"passage": "capital"}, {"passage": "ENORME"}, {"passage": "rio"}]
+    body = [{"state": state, "questions": q} for state in states]
+    assert front.post("/v1/systemone/batch", json=body).status_code == 401
+    auth = {"Authorization": "Bearer k"}
+    r = front.post("/v1/systemone/batch", json=[body[0], {"questions": q}, *body[1:], {"state": "x", "questions": {}}],
+                   headers=auth)
+    invalid = {"status": 422, "message": "a System One request needs a state and at least one question"}
+    assert r.status_code == 200 and r.json() == [
+        {"model": "kev-latest", "answers": {"select": {"type": "noul", "noul": 0.9}}},
+        invalid,
+        {"status": 422, "message": "decision model rejected the request"},
+        {"model": "kev-latest", "answers": {"select": {"type": "noul", "noul": 0.1}}},
+        invalid]
+    assert decision.batches == [3]
+    assert front.post("/v1/systemone/batch", json=body[0], headers=auth).status_code == 422
+    remote = HttpDecision("http://testserver", key="k")
+    remote.session = Through(front)
+    first, refused, last = remote.ask_many([(state, q) for state in states])
+    assert (first["select"]["noul"], last["select"]["noul"]) == (0.9, 0.1)
+    assert isinstance(refused, DecisionRejected)
+    assert decision.batches == [3, 3]
+
+
+def test_systemone_batch_takes_at_most_the_limit():
+    decision = StubDecision()
+    front = client_for(decision=decision)
+    item = {"state": {"passage": "capital"}, "questions": {"select": {"type": "noul"}}}
+    r = front.post("/v1/systemone/batch", json=[item] * MAX_BATCH_REQUESTS)
+    assert r.status_code == 200 and len(r.json()) == MAX_BATCH_REQUESTS == 64
+    r = front.post("/v1/systemone/batch", json=[item] * 65)
+    assert r.status_code == 422 and "at most 64 items" in r.json()["detail"]
+    assert len(r.content) < 300     # the refused list is not echoed
+    assert decision.batches == [64]
+
+
+@pytest.mark.parametrize("extra, status", [({"model": None}, 200), ({"model": 5}, 200), ({"questions": {}}, 422)])
+def test_both_systemone_routes_accept_the_same_requests(extra, status):
+    front = client_for()
+    body = {"state": {"passage": "capital"}, "questions": {"select": {"type": "noul"}}, **extra}
+    single = front.post("/v1/systemone", json=body)
+    (item,) = front.post("/v1/systemone/batch", json=[body]).json()
+    assert single.status_code == status == item.get("status", 200)
+    if status == 200:
+        assert single.json() == item and item["model"] == extra["model"]
+    else:
+        assert single.json()["detail"] == item["message"]
 
 
 def test_upload_limit_counts_bytes_not_characters():
