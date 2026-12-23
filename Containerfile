@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 # cpu wheels by default; build with --build-arg TORCH_INDEX=https://download.pytorch.org/whl/cu128 for CUDA
 ARG TORCH_INDEX=https://download.pytorch.org/whl/cpu
