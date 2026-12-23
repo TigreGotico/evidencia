@@ -50,3 +50,15 @@ def test_figure_data_and_alt_text():
     (ROOT / "docs/img/gates-auroc.json").write_text(committed, encoding="utf-8")
     assert fresh == committed
     assert f'alt="{done.stdout.strip()}"' in PAGE
+
+
+def test_retrieval_table():
+    runs = {split: json.loads((ROOT / f"benchmarks/retrieval-{split}.json").read_text(encoding="utf-8"))
+            for split in ("dev", "test")}
+    table = rows("(dev|test),")
+    assert [r[0] for r in table] == [f"{split}, {setup}, {metric}" for split in runs for setup in ("corpus", "topics")
+                                     for metric in ("recall@8", "recall@16", "MRR")]
+    for r in table:
+        split, setup, metric = r[0].split(", ")
+        measured = runs[split]["setups"][setup]["as_written"]
+        assert r[1:] == [f"{100 * measured[name][metric.lower()]:.2f}" for name in ("today", "fts5", "fts5_idf")], r[0]
