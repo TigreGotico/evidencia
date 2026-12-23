@@ -54,6 +54,31 @@ def test_same_text_in_two_sources_is_returned_for_each():
     assert len({h.id for h in hits}) == 2
 
 
+def pdf(text: str) -> bytes:
+    """A PDF with one page that shows *text*."""
+    stream = f"BT /F1 12 Tf 72 720 Td ({text}) Tj ET".encode()
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R "
+        b"/Resources << /Font << /F1 5 0 R >> >> >>",
+        b"<< /Length %d >>\nstream\n%s\nendstream" % (len(stream), stream),
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    out, offsets = b"%PDF-1.4\n", []
+    for number, body in enumerate(objects, 1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n%s\nendobj\n" % (number, body)
+    table = b"".join(b"%010d 00000 n \n" % offset for offset in offsets)
+    return (out + b"xref\n0 6\n0000000000 65535 f \n" + table
+            + b"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % len(out))
+
+
+def test_the_text_of_a_pdf_is_read():
+    text = "Lisbon is the capital of Portugal. It lies on the river Tagus, near the sea."
+    assert chunk(pdf(text), "pdf") == [text]
+
+
 def test_malformed_pdf_is_a_value_error():
     with pytest.raises(ValueError, match="could not read the pdf"):
         chunk(b"%PDF-1.4 not really a pdf", "pdf")
