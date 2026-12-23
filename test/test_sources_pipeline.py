@@ -103,7 +103,7 @@ def test_collections_survive_a_restart(tmp_path):
     assert sorted(second.collections) == ["../fora", "geo"]
     assert [p.text for p in second.collection("geo").search("capital Portugal", 1)] == [
         "Lisboa é a capital de Portugal desde o século XIII."]
-    assert sorted(f.name for f in tmp_path.iterdir()) == ["..%2Ffora.json", "geo.json"]
+    assert {f.name for f in tmp_path.iterdir()} <= {"evidencia.db", "evidencia.db-wal", "evidencia.db-shm"}
     second.remove_document("geo", "geo.txt")
     second.drop_collection("../fora")
     third = Evidencia(Config(data_dir=str(tmp_path)), decision=StubDecision(), chat=StubChat(), sources={})
@@ -247,10 +247,16 @@ def test_demo_page_is_served_unless_turned_off():
     assert client(ui=False).get("/").status_code == 404
 
 
+def client_of(path):
+    """A client of a service started on ``path``, with no document added."""
+    return TestClient(create_app(engine=Evidencia(Config(data_dir=str(path)), decision=StubDecision(), chat=StubChat(),
+                                                  sources={})))
+
+
 def test_deleting_a_document_through_the_api_is_saved(tmp_path):
     c = client(data_dir=str(tmp_path))
     assert c.delete("/v1/collections/geo/documents/geo.txt").json()["removed"] == 4
-    assert json.loads((tmp_path / "geo.json").read_text())["passages"] == []
+    assert client_of(tmp_path).get("/v1/collections").json() == {"geo": {"passages": 0, "sources": []}}
 
 
 class ConceptEmbedder:

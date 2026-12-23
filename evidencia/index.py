@@ -2,28 +2,29 @@
 from __future__ import annotations
 
 import hashlib
-import logging
 import os
+import re
 import tempfile
-import threading
-from collections import defaultdict
-from dataclasses import asdict, dataclass, field
+import unicodedata
+from dataclasses import dataclass
 from html.parser import HTMLParser
 from typing import Callable, Iterable, Iterator, Sequence
 
-from ovos_bm25_solver import BM25CorpusSolver
+import numpy as np
 from ovos_document_chunkers import RegexParagraphSplitter
 from ovos_document_chunkers.files import PDFParagraphSplitter
 
-LOG = logging.getLogger("evidencia")
+from evidencia.store import NoCollection, Store, cleaned, embedded
+
 FORMATS = ("text", "markdown", "html", "pdf")
 # a passage longer than this is split at word boundaries, so one paragraph cannot overflow the decision model
 MAX_PASSAGE_CHARS = 1500
 # reciprocal-rank-fusion constant: a passage ranked r by one retriever adds 1 / (RRF_K + r) to its score
 RRF_K = 60
+ROWS = "SELECT key, text, source, url FROM passages p JOIN documents d ON d.id = document WHERE"
 
 # texts in, one L2-normalised row per text out
-Embed = Callable[[Sequence[str]], "numpy.ndarray"]
+Embed = Callable[[Sequence[str]], np.ndarray]
 
 
 @dataclass(frozen=True)
@@ -125,74 +126,80 @@ def chunk(content: str | bytes, fmt: str) -> list[str]:
             chunks = _html(text)
         else:
             chunks = RegexParagraphSplitter().chunk(text)
-    # no NUL: the BM25 index drops a trailing one, and search then cannot match the text it returns to a passage
-    texts = (c.replace("\0", "").strip() for c in chunks if c)
+    texts = (cleaned(c) for c in chunks if c)
     return [piece for c in texts if c for piece in _bounded(c)]
 
 
-@dataclass
+def batches(rows, size: int = 256):
+    """Groups of (first, passages, vectors) rows with ``size`` passages at most, or one larger row. Joining the vectors
+    of small documents is faster than one call each, and copying those of a large document is slower."""
+    batch, held = [], 0
+    for row in rows:
+        if batch and held + row[1] > size:
+            yield batch
+            batch, held = [], 0
+        batch.append(row)
+        held += row[1]
+    if batch:
+        yield batch
+
+
 class Collection:
-    """A named set of documents. With ``embed``, search fuses BM25 and embedding similarity by rank.
+    """A named set of documents in ``store``, or in memory without one. With ``embed``, search fuses BM25 and
+    embedding similarity by rank. The first document creates the collection."""
 
-    ``vectors`` holds one embedding row per passage, in order; rows given at construction are used when they
-    match the passages, so a restart does not embed again. An add embeds only its own passages, and builds the new
-    index before it takes the lock that searches hold.
-    """
-    name: str
-    lang: str = "pt-PT"
-    passages: list[Passage] = field(default_factory=list)
-    embed: Embed | None = None
-    vectors: "numpy.ndarray | None" = field(default=None, repr=False, compare=False)
+    def __init__(self, name: str, embed: Embed | None = None, store: Store | None = None):
+        self.name = name
+        self.embed = embed
+        self.store = store or Store()
+        self.id: int | None = None
+        with self.store.read() as conn:
+            self._find(conn)
 
-    def __post_init__(self):
-        self._lock = threading.Lock()           # held by searches and by the swap to a new index
-        self._write_lock = threading.Lock()     # one add or remove at a time
-        self._bm25: BM25CorpusSolver | None = None
-        if self.embed is None:
-            self.vectors = None
-        elif self.vectors is None or len(self.vectors) != len(self.passages):
-            self.vectors = self.embed([p.text for p in self.passages]) if self.passages else None
-        if self.passages:
-            self._bm25 = self._bm25_for(self.passages)
+    def _find(self, conn) -> int | None:
+        """The id of the collection. It is kept once found, so a collection dropped and made again is another one."""
+        if self.id is None:
+            self.id = self.store.find(conn, self.name)
+        return self.id
+
+    @property
+    def count(self) -> int:
+        """The number of passages; 0 when the collection was dropped."""
+        with self.store.read() as conn:
+            return self._count(conn)
+
+    def _count(self, conn) -> int:
+        return conn.execute("SELECT coalesce(sum(passages), 0) FROM collections WHERE id = ?",
+                            (self._find(conn),)).fetchone()[0]
+
+    @property
+    def passages(self) -> list[Passage]:
+        """Every passage, in the order added."""
+        with self.store.read() as conn:
+            return [Passage(key, text, source, 0.0, url, self.name)
+                    for key, text, source, url in conn.execute(f"{ROWS} collection = ? ORDER BY p.id",
+                                                                 (self._find(conn),))]
 
     def add(self, content: str | bytes, source: str, fmt: str = "text", url: str = "") -> list[Passage]:
-        """Chunk a document, add its passages and rebuild the index. Re-adding a source replaces it."""
+        """Add the passages of a document. Re-adding a source replaces it. NoCollection: the collection was dropped."""
         new = [Passage(id=hashlib.sha256(f"{source}\0{i}\0{c}".encode()).hexdigest()[:16], text=c, source=source,
                        url=url, origin=self.name)
                for i, c in enumerate(chunk(content, fmt))]
         if not new:
             raise ValueError(f"{source}: no text found")
-        with self._write_lock:
-            keep = [i for i, p in enumerate(self.passages) if p.source != source]
-            added = self.embed([p.text for p in new]) if self.embed else None
-            if added is not None and len(added) != len(new):
-                raise ValueError(f"{source}: the embedder returned {len(added)} rows for {len(new)} passages")
-            self._swap([self.passages[i] for i in keep] + new, keep, added)
+        # outside the transaction, so other writes do not wait for the embedder
+        vectors = embedded(self.embed, [p.text for p in new]) if self.embed else None
+        with self.store.write() as conn:
+            collection = self._find(conn) or self.store.create(conn, self.name)
+            if not conn.execute("SELECT 1 FROM collections WHERE id = ?", (collection,)).fetchone():
+                raise NoCollection(self.name)
+            self.store.put(conn, collection, source, url, [(p.id, p.text) for p in new], vectors)
+        self.id = collection
         return new
 
     def remove(self, source: str) -> int:
-        with self._write_lock:
-            keep = [i for i, p in enumerate(self.passages) if p.source != source]
-            removed = len(self.passages) - len(keep)
-            if removed:
-                self._swap([self.passages[i] for i in keep], keep, None)
-            return removed
-
-    def _swap(self, passages: list[Passage], keep: list[int], added) -> None:
-        """Build the index of ``passages``: the kept rows of the old vectors, then ``added``; then swap it in."""
-        vectors = None
-        if self.embed is not None and passages:
-            import numpy as np
-            parts = [self.vectors[keep]] if keep else []
-            vectors = np.concatenate(parts + ([added] if added is not None else []))
-        bm25 = self._bm25_for(passages) if passages else None
-        with self._lock:
-            self.passages, self.vectors, self._bm25 = passages, vectors, bm25
-
-    def _bm25_for(self, passages: list[Passage]) -> BM25CorpusSolver:
-        bm25 = BM25CorpusSolver({"lang": self.lang, "method": None, "idf_method": None})
-        bm25.load_corpus([p.text for p in passages])
-        return bm25
+        with self.store.write() as conn:
+            return self.store.delete(conn, self._find(conn), source)
 
     def search(self, query: str, k: int) -> list[Passage]:
         """The top ``k`` passages, best first.
@@ -201,36 +208,47 @@ class Collection:
         that are only similar in meaning, and its score is the fused rank score, not a BM25 score. Every passage
         has a similarity rank, and passages with equal scores come in the order they were added.
         """
-        query_vector = self.embed([query])[0] if self.embed is not None and k > 0 else None
-        with self._lock:
-            passages, vectors, bm25 = self.passages, self.vectors, self._bm25
-        if bm25 is None or k <= 0:
+        if k <= 0:
             return []
-        n = len(passages)
-        # the index returns texts; equal texts from different sources score the same and each comes back once
-        by_text: dict[str, list[int]] = defaultdict(list)
-        for i, p in enumerate(passages):
-            by_text[p.text].append(i)
-        ranked = [(by_text[text].pop(0), float(score))
-                  for text, score in bm25.query(query, lang=self.lang, k=n)]
-        ranked = sorted([(i, score) for i, score in ranked if score > 0], key=lambda item: (-item[1], item[0]))
-        if vectors is not None:
-            import numpy as np
-            fused = np.zeros(n)
-            fused[[i for i, _ in ranked]] += 1 / (RRF_K + 1 + np.arange(len(ranked)))
-            # einsum, not @: BLAS can give identical rows values that differ with their position and the thread count
-            similar = np.argsort(-np.einsum("ij,j->i", vectors, query_vector), kind="stable")
-            fused[similar] += 1 / (RRF_K + 1 + np.arange(n))
-            ranked = [(int(i), float(fused[i])) for i in np.argsort(-fused, kind="stable")[:k]]
-        return [Passage(p.id, p.text, p.source, score, p.url, p.origin)
-                for p, score in ((passages[i], score) for i, score in ranked[:k])]
+        query_vector = self.embed([query])[0] if self.embed else None
+        with self.store.read() as conn:
+            total = self._count(conn)
+            if not total:
+                return []
+            ranked = self._by_words(conn, query, total if self.embed else min(k, total))
+            if self.embed:
+                ranked = self._fused(conn, ranked, query_vector, k)
+            return [Passage(key, text, source, score, url, self.name)
+                    for passage, score in ranked
+                    for key, text, source, url in conn.execute(f"{ROWS} p.id = ?", (passage,))]
 
-    def state(self) -> tuple[list[Passage], "numpy.ndarray | None"]:
-        """The passages and their vectors, read together."""
-        with self._lock:
-            return self.passages, self.vectors
+    def _by_words(self, conn, query: str, limit: int) -> list[tuple[int, float]]:
+        """The ids and BM25 scores of the first ``limit`` passages that share a term with ``query``, best first."""
+        # composed, so an accent does not split a word; a one-letter word is in nearly every passage. Inside quotes
+        # FTS5 reads OR and NEAR as text, and a term holds no quote
+        terms = [f'"{term}"' for term in re.findall(r"\b\w\w+\b", unicodedata.normalize("NFC", query))]
+        if not terms:
+            return []
+        return conn.execute(f"SELECT rowid, -rank FROM fts_{self.id} WHERE fts_{self.id} MATCH ? "
+                            "ORDER BY rank, rowid LIMIT ?", (" OR ".join(terms), limit)).fetchall()
 
-    def as_dict(self, passages: list[Passage] | None = None) -> dict:
-        passages = self.passages if passages is None else passages
-        return {"name": self.name, "lang": self.lang, "passages": [asdict(p) for p in passages]}
-
+    def _fused(self, conn, by_words: list[tuple[int, float]], query_vector, k: int) -> list[tuple[int, float]]:
+        """The ids and fused rank scores of the top ``k`` of every passage, best first."""
+        # sorted here, because SQLite would sort the vectors too
+        rows = conn.execute("SELECT first, passages, vectors FROM documents WHERE collection = ?", (self.id,))
+        ids, parts = [], []
+        for batch in batches(rows):
+            ids += [i for first, passages, _ in batch for i in range(first, first + passages)]
+            blobs = [vectors for _, _, vectors in batch]
+            if None in blobs:
+                raise ValueError(f"{self.name}: a document was added without an embedder and has no vectors")
+            # einsum, not @: BLAS rounds equal rows differently by their position, the matrix size and the thread count
+            parts.append(np.einsum("ij,j->i", np.frombuffer(b"".join(blobs), "<f4").reshape(-1, len(query_vector)),
+                                   query_vector))
+        order = np.argsort(ids)
+        ids = np.array(ids)[order]
+        similar = np.argsort(-np.concatenate(parts)[order], kind="stable")
+        fused = np.zeros(len(ids))
+        fused[np.searchsorted(ids, [i for i, _ in by_words])] += 1 / (RRF_K + 1 + np.arange(len(by_words)))
+        fused[similar] += 1 / (RRF_K + 1 + np.arange(len(ids)))
+        return [(int(ids[i]), float(fused[i])) for i in np.argsort(-fused, kind="stable")[:k]]

@@ -14,6 +14,7 @@ from evidencia.decision import BATCH
 from evidencia.index import Collection
 from evidencia.pipeline import strip_citations
 from evidencia.sources import ArquivoPt, SourceUnavailable, Wikipedia
+from evidencia.store import Store
 from test_sources import STOPWORDS, FakeHttp, FakeResponse
 
 Q = "Qual é a capital de Portugal?"
@@ -49,13 +50,21 @@ def test_a_collection_dropped_during_an_add_stays_dropped(tmp_path, monkeypatch)
         return add(self, *args, **kwargs)
 
     monkeypatch.setattr(Collection, "add", slow_add)
-    worker = threading.Thread(target=engine.add_document, args=("geo", "Outro texto.", "outro.txt"))
+    errors = []
+
+    def late_add():
+        try:
+            engine.add_document("geo", "Outro texto.", "outro.txt")
+        except KeyError as e:
+            errors.append(e)
+    worker = threading.Thread(target=late_add)
     worker.start()
     assert adding.wait(5)
     engine.drop_collection("geo")
     release.set()
     worker.join(5)
     monkeypatch.setattr(Collection, "add", add)
+    assert len(errors) == 1
     restarted = Evidencia(Config(data_dir=str(tmp_path)), decision=StubDecision(), chat=StubChat(), sources={})
     assert restarted.collections == {}
 
@@ -214,23 +223,25 @@ def test_a_decision_reply_without_an_answer_object_is_unavailable_not_a_crash():
         Gates(FlatDecision()).select(Q, DOC)
 
 
-def test_a_corrupt_collection_file_is_set_aside_and_the_others_load(tmp_path):
+@pytest.mark.parametrize("broken", ["{not json", "[]", '{"name": "geo2", "passages": [{"source": "a"}]}', '"texto"',
+                                    '{"name": "geo2", "passages": ["texto"]}'])
+def test_a_corrupt_collection_file_is_set_aside_and_the_others_load(tmp_path, broken):
     first = Evidencia(Config(data_dir=str(tmp_path)), decision=StubDecision(), chat=StubChat(), sources={})
     first.add_document("geo", DOC, "geo.txt")
-    (tmp_path / "broken.json").write_text("{not json")
+    (tmp_path / "broken.json").write_text(broken)
     second = Evidencia(Config(data_dir=str(tmp_path)), decision=StubDecision(), chat=StubChat(), sources={})
     assert list(second.collections) == ["geo"]
-    assert (tmp_path / "broken.json.corrupt").read_text() == "{not json"
+    assert (tmp_path / "broken.json.corrupt").read_text() == broken
+    assert not (tmp_path / "broken.json").exists()
 
 
-def test_an_embedding_model_that_cannot_load_stops_the_start_and_keeps_the_files(tmp_path):
-    from evidencia.store import Store
+def test_an_embedder_that_fails_at_start_stops_the_start_and_keeps_the_collections(tmp_path):
     first = Evidencia(Config(data_dir=str(tmp_path)), decision=StubDecision(), chat=StubChat(), sources={})
     first.add_document("geo", DOC, "geo.txt")
-    saved = sorted(p.name for p in tmp_path.iterdir())
 
     def offline(texts):
         raise OSError("LocalEntryNotFoundError: cannot reach the Hub")
     with pytest.raises(OSError):
-        Store(str(tmp_path)).load(offline)
-    assert sorted(p.name for p in tmp_path.iterdir()) == saved
+        Store(tmp_path, "m", 3).embed_stale(offline)
+    assert Collection("geo", store=Store(tmp_path)).search("capital Portugal", 4) == first.collection("geo").search(
+        "capital Portugal", 4) != []

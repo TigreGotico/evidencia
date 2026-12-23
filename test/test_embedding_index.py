@@ -14,6 +14,7 @@ from evidencia import Config, Evidencia
 from evidencia import embeddings as embeddings_module
 from evidencia import pipeline as pipeline_module
 from evidencia.index import Collection
+from evidencia.store import Store
 
 OTHER = "Évora tem um templo romano.\n\nFaro fica no Algarve."
 
@@ -55,6 +56,13 @@ def engine(tmp_path, **cfg):
                      chat=StubChat(), sources={})
 
 
+def vectors(col, width=3):
+    """The stored rows of a collection, in passage order."""
+    with col.store.read() as conn:
+        blobs = conn.execute("SELECT vectors FROM documents WHERE collection = ? ORDER BY first", (col.id,)).fetchall()
+    return np.frombuffer(b"".join(blob for blob, in blobs), "<f4").reshape(-1, width)
+
+
 def test_an_add_embeds_only_the_new_passages():
     embed = CountingEmbedder("m")
     col = Collection("geo", embed=embed)
@@ -71,11 +79,11 @@ def test_a_removed_source_leaves_no_vectors_and_search_still_matches_the_passage
     col.add(OTHER, "outro.txt")
     col.remove("geo.txt")
     embed.texts.clear()
-    assert len(col.vectors) == len(col.passages) == 2
+    assert len(vectors(col)) == len(col.passages) == 2
     fresh = Collection("geo", embed=CountingEmbedder("m"))
     fresh.add(OTHER, "outro.txt")
-    assert np.allclose(col.vectors, fresh.vectors)
-    assert [p.text for p in col.search("Faro Algarve", 2)] == [p.text for p in fresh.search("Faro Algarve", 2)]
+    assert np.array_equal(vectors(col), vectors(fresh))
+    assert col.search("Faro Algarve", 2) == fresh.search("Faro Algarve", 2)
 
 
 def test_a_restart_loads_the_stored_vectors_and_embeds_nothing(tmp_path, counting):
@@ -114,21 +122,37 @@ def test_a_different_embedder_re_embeds_on_restart(tmp_path, counting):
 
 
 def test_vectors_that_do_not_match_the_passages_are_rebuilt(tmp_path, counting):
-    engine(tmp_path).add_document("geo", DOC, "geo.txt")
-    (vectors,) = tmp_path.glob("*.vectors.npz")
-    stored = dict(np.load(vectors))
-    with open(vectors, "wb") as f:
-        np.savez(f, **{**stored, "vectors": np.zeros((2, 3), dtype=np.float32)})
+    e = engine(tmp_path)
+    e.add_document("geo", DOC, "geo.txt")
+    with e.store.write() as conn:
+        conn.execute("UPDATE documents SET vectors = ?", (bytes(2 * 3 * 4),))
     engine(tmp_path)
     assert len(counting[-1].texts) == 4
 
 
-def test_a_dropped_collection_leaves_no_vector_file(tmp_path, counting):
-    e = engine(tmp_path)
-    e.add_document("geo", DOC, "geo.txt")
-    assert list(tmp_path.glob("*.vectors.npz"))
-    e.drop_collection("geo")
-    assert list(tmp_path.iterdir()) == []
+def test_an_interrupted_re_embedding_continues_at_the_next_start(tmp_path, counting, monkeypatch):
+    first = engine(tmp_path)
+    first.add_document("geo", DOC, "geo.txt")
+    first.add_document("geo", OTHER, "outro.txt")
+
+    class Interrupted(CountingEmbedder):
+        def __call__(self, texts):
+            if self.texts:
+                raise OSError("interrupted")
+            return super().__call__(texts)
+
+    class Other(CountingEmbedder):
+        pass
+    for made in (Interrupted, Other):
+        monkeypatch.setattr(pipeline_module, "Embedder", lambda model, made=made: counting.append(made("outro")) or
+                            counting[-1])
+        if made is Interrupted:
+            with pytest.raises(OSError, match="interrupted"):
+                engine(tmp_path)
+            assert len(counting[-1].texts) == 4
+    restarted = engine(tmp_path)
+    assert counting[-1].texts == ["Évora tem um templo romano.", "Faro fica no Algarve."]
+    assert len(vectors(restarted.collection("geo"))) == 6
 
 
 class SlowEmbedder(CountingEmbedder):
@@ -164,7 +188,7 @@ def test_a_search_does_not_wait_for_an_add_that_is_embedding():
     assert {p.source for p in col.passages} == {"geo.txt", "outro.txt"}
 
 
-def test_a_new_collection_is_embedded_outside_the_engine_lock(tmp_path, monkeypatch):
+def test_a_new_collection_is_embedded_outside_the_write_lock(tmp_path, monkeypatch):
     embed = SlowEmbedder()
     monkeypatch.setattr(pipeline_module, "Embedder", lambda model: embed)
     e = engine(tmp_path)
@@ -172,11 +196,11 @@ def test_a_new_collection_is_embedded_outside_the_engine_lock(tmp_path, monkeypa
     worker.start()
     assert embed.embedding.wait(5)
     started = time.monotonic()
-    snapshot = e.collections_snapshot()
+    listed = e.collections
     waited = time.monotonic() - started
     embed.release.set()
     worker.join(5)
-    assert waited < 1.0 and snapshot == {}
+    assert waited < 1.0 and listed == {}
     assert len(e.collection("geo").passages) == 4
 
 
@@ -231,18 +255,6 @@ def test_dedupe_accepts_an_embedder_plugin():
     assert Config(dedupe_threshold=0.9, embedder="ovos-fake-embeddings-plugin").embedder_config == {}
 
 
-def test_vectors_from_a_crash_between_the_two_writes_are_not_loaded(tmp_path, counting):
-    e = engine(tmp_path)
-    e.add_document("geo", "alpha bravo charlie.", "doc")
-    old_json = (tmp_path / "geo.json").read_text()
-    e.add_document("geo", "delta echo foxtrot.", "doc")
-    (tmp_path / "geo.json").write_text(old_json)     # the vector file was replaced, the JSON was not
-    restarted = engine(tmp_path)
-    assert counting[-1].texts == ["alpha bravo charlie."]
-    col = restarted.collection("geo")
-    assert np.allclose(col.vectors, CountingEmbedder("m")(["alpha bravo charlie."]))
-
-
 def test_vectors_rebuilt_at_start_are_saved_for_the_next_start(tmp_path, counting):
     Evidencia(Config(data_dir=str(tmp_path)), decision=StubDecision(), chat=StubChat(),
               sources={}).add_document("geo", DOC, "geo.txt")      # BM25 only: no vectors on disk
@@ -263,7 +275,7 @@ def test_stored_vectors_of_another_width_are_rebuilt(tmp_path, counting, monkeyp
             return np.hstack([v, np.zeros((len(v), 1), dtype=np.float32)])
     monkeypatch.setattr(pipeline_module, "Embedder", Wider)
     col = engine(tmp_path).collection("geo")
-    assert col.vectors.shape == (4, 4)
+    assert vectors(col, 4).shape == (4, 4)
     assert col.search("capital de Portugal", 1)
 
 
@@ -276,7 +288,7 @@ def test_an_embedder_that_returns_the_wrong_number_of_rows_leaves_the_collection
     col.embed = Short("m")
     with pytest.raises(ValueError, match="rows"):
         col.add(OTHER, "outro.txt")
-    assert len(col.passages) == len(col.vectors) == 4
+    assert len(col.passages) == len(vectors(col)) == 4
 
 
 def test_a_configured_embedder_plugin_is_what_the_engine_uses(tmp_path, monkeypatch):
@@ -287,7 +299,7 @@ def test_a_configured_embedder_plugin_is_what_the_engine_uses(tmp_path, monkeypa
     plugin = FakeTextEmbedder.instances[-1]
     assert plugin.config == {"model": "x"}
     assert [len(b) for b in plugin.batches] == [1, 4]       # the probe at start, then the document
-    assert e.collection("geo").vectors.shape == (4, 3)
+    assert vectors(e.collection("geo")).shape == (4, 3)
 
 
 def test_an_embedder_plugin_that_cannot_embed_stops_the_start(monkeypatch):
@@ -314,17 +326,24 @@ def scattered(texts):
     return rows / np.linalg.norm(rows, axis=1, keepdims=True)
 
 
-def brute_force(query, texts, embed):
-    """Every text with its fused score, best first: BM25 (k1 1.5, b 0.75) and cosine rank, added as 1 / (60 + rank)."""
-    tokens = [re.findall(r"\b\w\w+\b", t.lower()) for t in texts]
+def bm25(query, texts):
+    """The score of every text as FTS5 gives it: BM25 with k1 1.2, b 0.75 and the IDF ln((N - n + 0.5) / (n + 0.5)),
+    or 1e-6 for a word in half the texts or more."""
+    tokens = [re.findall(r"\w+", t.lower()) for t in texts]
     n = len(texts)
     mean = sum(map(len, tokens)) / n
     words = [0.0] * n
     for term in query.split():
         holding = sum(term in doc for doc in tokens)
-        idf = math.log(1 + (n - holding + 0.5) / (holding + 0.5))
+        idf = max(math.log((n - holding + 0.5) / (holding + 0.5)), 0) or 1e-6
         for i, doc in enumerate(tokens):
-            words[i] += idf * doc.count(term) / (doc.count(term) + 1.5 * (0.25 + 0.75 * len(doc) / mean))
+            words[i] += idf * 2.2 * doc.count(term) / (doc.count(term) + 1.2 * (0.25 + 0.75 * len(doc) / mean))
+    return words
+
+
+def brute_force(query, texts, embed):
+    """Every text with its fused score, best first: BM25 rank and cosine rank, added as 1 / (60 + rank)."""
+    n, words = len(texts), bm25(query, texts)
     q = embed([query])[0]
     cosine = [float(np.dot(row, q)) for row in embed(texts)]
     fused = [0.0] * n

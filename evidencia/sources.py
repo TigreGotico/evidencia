@@ -290,7 +290,7 @@ class RemoteSource:
             self._in_a_row = 0
             self._paused_until = 0.0
             self._last_latency_ms = round((time.monotonic() - start) * 1000)
-        col = Collection(self.name, lang=self.lang, embed=self.embed)
+        col = Collection(self.name, embed=self.embed)
         titles: set[str] = set()
         for doc in docs:
             # re-adding a source name replaces that document, so a repeated title gets the remote id

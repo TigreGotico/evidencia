@@ -7,6 +7,7 @@ import hmac
 import json
 import logging
 import queue
+import sqlite3
 import threading
 import time
 from importlib import resources
@@ -29,6 +30,7 @@ from evidencia.index import FORMATS
 from evidencia.observability import REQUEST_ID, REQUEST_SECONDS, REQUESTS, request_id
 from evidencia.pipeline import Evidencia, GeneratorUnavailable
 from evidencia.sources import CATALOG, RemoteSource
+from evidencia.store import NoCollection
 
 LOG = logging.getLogger("evidencia")
 Format = Literal["text", "markdown", "html", "pdf"]
@@ -194,17 +196,13 @@ def create_app(config: Config | None = None, engine: Evidencia | None = None) ->
         LOG.error("generator unavailable: %s", e)
         return error(e.reason, 502)
 
-    def collection_or_404(name: str):
-        try:
-            return engine.collection(name)
-        except KeyError:
-            raise HTTPException(404, f"no collection {name!r}") from None
+    @app.exception_handler(NoCollection)
+    def no_collection(_, e: NoCollection):
+        return error(f"no collection {e.args[0]!r}", 404)
 
     def check_targets(body: QuestionIn):
         try:
             engine.targets(body.collection, body.sources)
-        except KeyError:
-            raise HTTPException(404, f"no collection {body.collection!r}") from None
         except ValueError as e:
             raise HTTPException(422, str(e)) from None
 
@@ -229,9 +227,9 @@ def create_app(config: Config | None = None, engine: Evidencia | None = None) ->
     def ingest(name: str, source: str, content: str | bytes, fmt: str, url: str = "") -> dict:
         try:
             col, added = engine.add_document(name, content, source, fmt, url)
-        except ValueError as e:
+        except (ValueError, sqlite3.DataError) as e:    # DataError: larger than a SQLite value can be
             raise HTTPException(422, str(e)) from None
-        return {"collection": name, "source": source, "passages": len(added), "total": len(col.passages)}
+        return {"collection": name, "source": source, "passages": len(added), "total": col.count}
 
     # /health needs no token, so it must not let a caller drive one outbound request per call
     probe = {"at": float("-inf"), "reachable": True}
@@ -267,7 +265,7 @@ def create_app(config: Config | None = None, engine: Evidencia | None = None) ->
                               "max_rounds": config.max_rounds, "hybrid": config.hybrid,
                               "dedupe_threshold": config.dedupe_threshold},
                 "sources": sorted(engine.sources),
-                "collections": len(engine.collections_snapshot())}
+                "collections": len(engine.collections)}
 
     @app.get("/v1/models", dependencies=[Depends(auth)])
     def models():
@@ -285,8 +283,7 @@ def create_app(config: Config | None = None, engine: Evidencia | None = None) ->
 
     @app.get("/v1/collections", dependencies=[Depends(auth)])
     def collections():
-        return {name: {"passages": len(c.passages), "sources": sorted({p.source for p in c.passages})}
-                for name, c in engine.collections_snapshot().items()}
+        return engine.collections
 
     @app.post("/v1/collections/{name}/documents", dependencies=[Depends(auth)])
     def add_document(name: str, doc: DocumentIn):
@@ -338,18 +335,12 @@ def create_app(config: Config | None = None, engine: Evidencia | None = None) ->
 
     @app.delete("/v1/collections/{name}", dependencies=[Depends(auth)])
     def delete_collection(name: str):
-        try:
-            engine.drop_collection(name)
-        except KeyError:
-            raise HTTPException(404, f"no collection {name!r}") from None
+        engine.drop_collection(name)
         return {"deleted": name}
 
     @app.delete("/v1/collections/{name}/documents/{source:path}", dependencies=[Depends(auth)])
     def delete_document(name: str, source: str):
-        try:
-            removed = engine.remove_document(name, source)
-        except KeyError:
-            raise HTTPException(404, f"no collection {name!r}") from None
+        removed = engine.remove_document(name, source)
         if not removed:
             raise HTTPException(404, f"no document {source!r} in {name!r}")
         return {"collection": name, "source": source, "removed": removed}
@@ -396,6 +387,8 @@ def create_app(config: Config | None = None, engine: Evidencia | None = None) ->
                     result = engine.context(body.question, body.collection, body.sources, on_event=emit,
                                             settings=cfg).as_dict()
                 events.put(("result", result))
+            except NoCollection as e:
+                events.put(("error", {"status": 404, "detail": f"no collection {e.args[0]!r}"}))
             except StreamClosed:
                 LOG.info("answer stream closed by the client; stopped")
             except DecisionUnavailable as e:

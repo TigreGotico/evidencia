@@ -47,7 +47,7 @@ An unknown key stops the service when it starts, with an error that names the ke
 | `api_key` | none | Bearer token that every `/v1` call must send. An empty string is an error: leave the key out to run without a token |
 | `allow_url_ingest` | `false` | Lets clients make the service fetch a URL. Refer to [Documents](documents.md) |
 | `max_document_bytes` | `20000000` | Largest document accepted, in bytes |
-| `data_dir` | none | Folder that keeps the collections across restarts. Without it, collections are in memory. Refer to [Documents](documents.md) |
+| `data_dir` | none | Folder on a local disk that keeps the collections across restarts. Without it, collections are in memory. Refer to [Documents](documents.md) |
 | `embedding_model` | none | A model2vec model for hybrid retrieval, for example `minishlab/potion-multilingual-128M`. Without it, retrieval is BM25 only. Needs the `hybrid` extra |
 | `embedder` | none | A text embeddings plugin for hybrid retrieval, instead of `embedding_model`, for example `ovos-m2v-embeddings-plugin`. Refer to [Documents](documents.md#embedding-plugins) |
 | `embedder_config` | `{}` | Settings for the `embedder` plugin |
