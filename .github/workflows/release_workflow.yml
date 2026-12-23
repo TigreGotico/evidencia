@@ -1,0 +1,28 @@
+name: Bump Version and Tag
+
+on:
+  workflow_dispatch:
+  # pull_request_target, not pull_request: the merge of a fork pull request gets a read-only token under
+  # pull_request. The called workflow checks out `branch` and its own commits, never the pull request's head.
+  pull_request_target:
+    types: [closed]
+    branches: [dev]
+
+# the called workflow is rejected at startup with less, even for the jobs its inputs switch off
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bump:
+    if: github.event.pull_request.merged == true || github.event_name == 'workflow_dispatch'
+    uses: OpenVoiceOS/gh-automations/.github/workflows/publish-alpha.yml@dev
+    with:
+      branch: 'dev'
+      version_file: 'evidencia/version.py'
+      publish_prerelease: true
+      # nothing is published to a package index, and no token for one is passed
+      publish_pypi: false
+      propose_release: false
+      update_changelog: false
+      notify_matrix: false
