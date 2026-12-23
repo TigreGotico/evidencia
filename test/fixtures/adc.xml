@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:foaf="http://xmlns.com/foaf/0.1/" xmlns:og="http://ogp.me/ns#" xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" xmlns:schema="http://schema.org/" xmlns:sioc="http://rdfs.org/sioc/ns#" xmlns:sioct="http://rdfs.org/sioc/types#" xmlns:skos="http://www.w3.org/2004/02/skos/core#" xmlns:xsd="http://www.w3.org/2001/XMLSchema#" version="2.0" xml:base="https://www.concorrencia.pt/pt">
+  <channel>
+    <title>Notícias, comunicados e intervenções</title>
+    <link>https://www.concorrencia.pt/pt</link>
+    <description/>
+    <language>pt-pt</language>
+    
+    <item>
+  <title>Grupo Boluda notifica a aquisição do controlo exclusivo sobre as sociedades Tinita – Transportes e Reboques Marítimos, Rebonave – Reboques e Assistência Naval e Multisub – Serviços de Mergulho Profissional</title>
+  <link>https://www.concorrencia.pt/pt/artigos/grupo-boluda-notifica-aquisicao-do-controlo-exclusivo-sobre-sociedades-tinita-transportes-e</link>
+  <description/>
+  <pubDate>22-12-2026</pubDate>
+    <guid isPermaLink="true">https://www.concorrencia.pt/pt/artigos/grupo-boluda-notifica-aquisicao-do-controlo-exclusivo-sobre-sociedades-tinita-transportes-e</guid>
+    </item>
+<item>
+  <title>AdC aplica coimas de mais de 133 milhões de euros por concertação entre hospitais privados nas negociações com a ADSE</title>
+  <link>https://www.concorrencia.pt/pt/artigos/adc-aplica-coimas-de-mais-de-133-milhoes-de-euros-por-concertacao-entre-hospitais-privados</link>
+  <pubDate>22-12-2026</pubDate>
+    <guid isPermaLink="true">https://www.concorrencia.pt/pt/artigos/adc-aplica-coimas-de-mais-de-133-milhoes-de-euros-por-concertacao-entre-hospitais-privados</guid>
+    </item>
+<item>
+  <title>MSOF Hive Holdings notifica a aquisição do controlo exclusivo sobre a Telcabo</title>
+  <link>https://www.concorrencia.pt/pt/artigos/msof-hive-holdings-notifica-aquisicao-do-controlo-exclusivo-sobre-telcabo</link>
+  <description/>
+  <pubDate>22-12-2026</pubDate>
+    <guid isPermaLink="true">https://www.concorrencia.pt/pt/artigos/msof-hive-holdings-notifica-aquisicao-do-controlo-exclusivo-sobre-telcabo</guid>
+    </item>
+</channel>
+</rss>

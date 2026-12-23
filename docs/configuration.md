@@ -57,6 +57,7 @@ An unknown key stops the service when it starts, with an error that names the ke
 | `sources` | `[]` | Public sources that a request can name. Refer to [Public sources](sources.md) |
 | `user_agent` | `evidencia/<version> (https://github.com/TigreGotico/evidencia)` | User-Agent sent to the public sources. Add your contact information |
 | `source_timeout` | `10` | Seconds to wait for each request to a public source |
+| `metro_lisboa_token` | none | Access token for the official API of Metro de Lisboa, from an application in its [API store](https://api.metrolisboa.pt/store/). Without it the `metro-lisboa` source reads the status address of the operator's app. The token needs the default `transport`: the other two cannot send it |
 | `transport` | none | How requests to the public sources are sent: `curl_cffi`, `requests`, `flaresolverr` or `browserless`. Without it, curl_cffi. Refer to [Public sources](sources.md#sites-that-refuse-a-client) |
 | `flaresolverr_url` | none | A FlareSolverr server. A GET that a site refuses is sent again through it |
 | `browserless_url` | none | A browserless server, for `transport = "browserless"` |
@@ -101,6 +102,7 @@ A variable that is set and not empty replaces the value from the file. `EVIDENCI
 | `EVIDENCIA_LOG_FORMAT` | `log_format` |
 | `EVIDENCIA_LOG_LEVEL` | `log_level` |
 | `EVIDENCIA_SOURCES` | `sources`, as a comma-separated list: `pt.wikipedia,wikidata` |
+| `EVIDENCIA_METRO_LISBOA_TOKEN` | `metro_lisboa_token` |
 | `EVIDENCIA_DECISION_BACKEND` | `decision.backend` |
 | `EVIDENCIA_DECISION_URL` | `decision.url` |
 | `EVIDENCIA_DECISION_KEY` | `decision.key` |

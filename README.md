@@ -98,7 +98,7 @@ No GPU? Use Claude or another hosted model instead of AMALIA: refer to [Chat mod
 | [Decision models](docs/decision-models.md) | The models, their licences, and the HTTP and in-process backends |
 | [Chat models](docs/generators.md) | AMALIA, Claude, OpenAI, OpenRouter, OpenCode, Ollama and API keys |
 | [Documents](docs/documents.md) | Formats, passages, persistence, hybrid retrieval and near-duplicates |
-| [Public sources](docs/sources.md) | The twenty-one public sources, their licences, and how they are searched |
+| [Public sources](docs/sources.md) | The public sources, their licences, and how they are searched |
 | [Agents](docs/agents.md) | Connect Claude Desktop, Claude Code or OpenCode through MCP |
 | [Demo page](docs/demo.md) | The web page that shows each gate decide |
 | [HTTP API](docs/api.md) | Every endpoint, with request and response examples |

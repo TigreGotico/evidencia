@@ -139,7 +139,7 @@ def test_repeated_text_in_one_page_is_returned_once():
             return {"query": {"search": [{"pageid": 7, "title": "Lissabon"}]}}
         text = ("== Alemão ==\n=== Substantivo ===\nLisboa, capital de Portugal\n\n"
                 "== Neerlandês ==\n=== Substantivo ===\nLisboa, capital de Portugal")
-        return {"query": {"pages": [{"pageid": 7, "title": "Lissabon", "extract": text, "fullurl": "u"}]}}
+        return {"query": {"pages": [{"pageid": 7, "title": "Lissabon", "extract": text, "fullurl": "https://u.pt"}]}}
     hits = Wikipedia(FakeHttp(route), STOPWORDS).search("capital de Portugal", 4)
     assert [h.text for h in hits] == ["Lissabon: Substantivo\nLisboa, capital de Portugal"]
 

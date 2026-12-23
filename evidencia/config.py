@@ -59,6 +59,7 @@ class Config:
     sources: list[str] = field(default_factory=list)   # remote sources a request may name, e.g. "pt.wikipedia"
     user_agent: str = f"evidencia/{__version__} (https://github.com/TigreGotico/evidencia)"
     source_timeout: float = 10.0                       # seconds for each request to a remote source
+    metro_lisboa_token: str | None = field(default=None, repr=False)    # for the official API of Metro de Lisboa; the app's status when unset
     transport: str | None = None                       # requests, curl_cffi, flaresolverr or browserless; curl_cffi when unset
     flaresolverr_url: str | None = None                # a FlareSolverr that solves a request a source refuses
     browserless_url: str | None = None                 # a browserless that the browserless transport loads pages with
@@ -86,6 +87,13 @@ class Config:
                 raise ValueError(f"{name} must be an integer of at least 1, got {value!r}")
         if self.api_key == "":
             raise ValueError("api_key is empty; leave it out to run without authentication")
+        if self.metro_lisboa_token is not None:
+            token = self.metro_lisboa_token = self.metro_lisboa_token.strip()
+            if not token:
+                raise ValueError("metro_lisboa_token is empty; leave it out to read the status of the operator's app")
+            # an HTTP library would quote a value that it cannot send, so the message here never holds the token
+            if not (token.isascii() and token.isprintable()) or " " in token:
+                raise ValueError("metro_lisboa_token holds a space, a control character or a non-ASCII character")
         from evidencia.sources import CATALOG
         if not isinstance(self.sources, list) or not all(isinstance(n, str) for n in self.sources):
             raise ValueError(f"sources must be a list of source names, got {self.sources!r}")
@@ -160,6 +168,8 @@ class Config:
                 decision[key] = env[var]
         if env.get("EVIDENCIA_API_KEY"):
             data["api_key"] = env["EVIDENCIA_API_KEY"]
+        if env.get("EVIDENCIA_METRO_LISBOA_TOKEN"):
+            data["metro_lisboa_token"] = env["EVIDENCIA_METRO_LISBOA_TOKEN"]
         if env.get("EVIDENCIA_GENERATOR"):
             data["generator"] = env["EVIDENCIA_GENERATOR"]
         if env.get("EVIDENCIA_DATA_DIR"):

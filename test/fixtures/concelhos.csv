@@ -1,0 +1,4 @@
+time,zname,zid,mean_maxprate,std_maxprate,min_maxprate,max_maxprate,percentile_25_maxprate,median_maxprate,percentile_75_maxprate,mean_tp,std_tp,min_tp,max_tp,percentile_25_tp,median_tp,percentile_75_tp
+2026-12-03 00:00:00+00:00,Águeda,0101,0.13,0.05,0.00,0.25,0.10,0.13,0.17,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+2026-12-03 00:00:00+00:00,Évora,0705,1.86,1.11,0.03,5.95,1.10,1.73,2.22,0.14,0.05,0.00,0.20,0.12,0.16,0.19
+2026-12-03 00:00:00+00:00,Mação,1413,2.86,1.73,0.00,5.73,1.45,2.91,4.43,0.05,0.03,0.00,0.10,0.02,0.05,0.07

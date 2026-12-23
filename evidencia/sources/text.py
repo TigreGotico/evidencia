@@ -37,6 +37,25 @@ def tails(name: str) -> list[str]:
     return [name] + [name[m.end():] for m in re.finditer(r"\s+d[aeo]s?\s+", name)]
 
 
+class Asks:
+    """The questions that a source is asked, as patterns on the folded question. A question is asked when it holds
+    ``name``, an unambiguous name of the body or service, or a word of each of the two lists of a pair; a question
+    that holds ``never`` is not."""
+
+    def __init__(self, name: str = "", pairs: tuple[tuple[str, str], ...] = (), never: str = ""):
+        def words(pattern):
+            return re.compile(rf"\b(?:{pattern})(?!\w)")
+        self.name = words(name) if name else None
+        self.pairs = [(words(first), words(second)) for first, second in pairs]
+        self.never = words(never) if never else None
+
+    def __call__(self, asked: str) -> bool:
+        if self.never and self.never.search(asked):
+            return False
+        return bool(self.name and self.name.search(asked)) or \
+            any(first.search(asked) and second.search(asked) for first, second in self.pairs)
+
+
 def plain(text: str) -> str:
     """Text without HTML tags or Markdown links, one paragraph per block."""
     text = unescape(re.sub(r"<[^>]+>", "", re.sub(r"(?i)</p>|<br\s*/?>", "\n\n", text)))

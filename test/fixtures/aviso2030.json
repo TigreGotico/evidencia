@@ -1,0 +1,32 @@
+[
+ {
+  "date_gmt": "2026-09-14T17:19:03",
+  "link": "https://portugal2030.pt/aviso/contratacao-de-recursos-humanos-altamente-qualificados-por-pme-outros-territorios/",
+  "title": {
+   "rendered": "Contratação de Recursos Humanos Altamente Qualificados por PME &#8211; Outros Territórios"
+  },
+  "acf": {
+   "codigo": "FA0254/2025",
+   "programa": [
+    "ALENTEJO2030"
+   ],
+   "data_inicio": "2026-09-21",
+   "data_fim": "2027-02-22"
+  }
+ },
+ {
+  "date_gmt": "2026-09-14T17:19:05",
+  "link": "https://portugal2030.pt/aviso/qualificacao-de-pessoas-com-deficiencia-e-ou-incapacidade/",
+  "title": {
+   "rendered": "Qualificação de pessoas com deficiência e ou incapacidade"
+  },
+  "acf": {
+   "codigo": "FA0241/2025",
+   "programa": [
+    "MADEIRA2030"
+   ],
+   "data_inicio": "2026-10-01",
+   "data_fim": "2026-11-02"
+  }
+ }
+]

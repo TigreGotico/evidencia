@@ -6,6 +6,7 @@ import re
 import time
 from dataclasses import dataclass
 from typing import Protocol
+from urllib.parse import urljoin, urlsplit
 from zoneinfo import ZoneInfo
 
 import requests
@@ -22,6 +23,27 @@ from evidencia.sources.text import NAME, SENTENCE_START, fold, gazetteer
 MAX_QUERY = 300                 # the longest keyword search: CirrusSearch refuses a longer one
 LISBON = ZoneInfo("Europe/Lisbon")
 SURROGATE = re.compile("[\ud800-\udfff]")   # half of a pair, which JSON can name and UTF-8 cannot write
+UNSAFE_IN_URL = re.compile(r"[\x00-\x20\x7f-\x9f\\]")     # a browser reads these otherwise than urlsplit does
+MAX_DOCUMENTS = 100             # the documents of one source that are indexed for one question
+
+
+def web_address(url: str) -> bool:
+    """Whether the text is an absolute http or https URL."""
+    parts = urlsplit(url)
+    return parts.scheme in ("http", "https") and bool(parts.hostname)
+
+
+def own_link(href: str, base: str, hosts: tuple[str, ...]) -> str:
+    """``href`` resolved against ``base``, when it is a web address on one of ``hosts`` or a subdomain of one; else ""."""
+    href = href.strip()
+    try:
+        url = urljoin(base, href) if href else ""
+        if not web_address(url) or UNSAFE_IN_URL.search(url):
+            return ""
+        host = urlsplit(url).hostname
+    except ValueError:
+        return ""
+    return url if any(host == own or host.endswith(f".{own}") for own in hosts) else ""
 
 
 class Source(Protocol):
@@ -44,6 +66,8 @@ class Document:
         for value in (self.title, self.url, self.text, f"{self.key}"):
             if not isinstance(value, str) or SURROGATE.search(value):
                 raise TypeError(f"a document needs text, got {value!a:.80}")
+        if self.url and not web_address(self.url):
+            raise TypeError(f"a document needs a web address, got {self.url!a:.80}")
 
 
 class RemoteSource:
@@ -153,17 +177,26 @@ class RemoteSource:
                 raise error
             raise SourceUnavailable(f"{self.name}: {type(e).__name__}: {e}") from e
         self._breaker.succeeded(time.monotonic() - start)
+        if len(docs) > MAX_DOCUMENTS:
+            docs = self.closest(docs, question)
         col = Collection(self.name, lang=self.lang, embed=self.embed)
         titles: set[str] = set()
+        batch = []
         for doc in docs:
             # re-adding a source name replaces that document, so a repeated title gets the remote id
             source = f"{doc.title} ({doc.key})" if doc.title in titles else doc.title
             titles.add(doc.title)
-            try:
-                col.add(doc.text, source, doc.fmt, doc.url)
-            except ValueError:
-                continue    # a document with no text adds nothing
+            batch.append((doc.text, source, doc.fmt, doc.url))
+        col.add_all(batch)
         return col
+
+    def closest(self, docs: list[Document], question: str) -> list[Document]:
+        """The MAX_DOCUMENTS documents that hold the most words of the question, in their order among equals."""
+        words = [fold(w).rstrip("s") for w in self.terms(question)]
+        def missing(doc):
+            text = fold(doc.text)
+            return -sum(w in text for w in words)
+        return sorted(docs, key=missing)[:MAX_DOCUMENTS]
 
     def get(self, url: str, **params) -> bytes:
         """The body of a GET, cut at ``max_bytes``. The whole request must end within the source timeout."""
