@@ -1,7 +1,9 @@
 """Open defects, each as the behaviour its issue expects. A fix turns its test into a failure until the mark goes."""
 import contextlib
+import random
 import socket
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
@@ -11,7 +13,7 @@ import pytest
 
 import evidencia.api
 import evidencia.decision
-import evidencia.index
+import evidencia.pipeline
 from conftest import DOC, StubChat, StubDecision
 from evidencia import Config, Evidencia, HttpDecision
 from evidencia.index import Collection
@@ -62,42 +64,66 @@ def test_the_best_word_match_that_is_far_in_meaning_is_found_in_a_large_collecti
     best = "capital capital capital registo 999"
     words = dict.fromkeys(range(130, 140), "capital rio rio") | dict.fromkeys(range(984, 999), "capital capital rio")
     lines = [f"{words.get(i, 'rio rio rio')} registo {i}" for i in range(999)] + [best]
-    memory = Collection("geo", embed=similar_in_order)
-    memory.add("\n\n".join(lines), "registos.txt")
-    Store(tmp_path, "angles", 2).save(memory)
-    stored = Store(tmp_path, "angles", 2).load(similar_in_order)["geo"]
-    for col in (memory, stored):
-        assert len(col.passages) == 1000
+    for store in (Store(), Store(tmp_path, "angles", 2)):
+        col = Collection("geo", similar_in_order, store)
+        col.add("\n\n".join(lines), "registos.txt")
+        assert col.count == 1000
         assert best in [p.text for p in col.search("capital", 10)]
 
 
-def bytes_written():
-    """The bytes this process has passed to write calls."""
-    return int(Path("/proc/self/io").read_text().split("wchar: ")[1].split()[0])
+class RareFirst:
+    """An embedder for which the passage that starts with "raro" is the most similar to such a query."""
+    id = "rare-first"
+
+    def __init__(self, model):
+        pass
+
+    def load(self):
+        return 2
+
+    def __call__(self, texts):
+        return np.array([[1, 0] if t.startswith("raro") else [0, 1] for t in texts], dtype=np.float32)
 
 
-def stored_engine(path):
-    return Evidencia(Config(data_dir=str(path)), decision=StubDecision(), chat=StubChat(), sources={})
+def used():
+    """The bytes this process has passed to read and write calls, and its CPU seconds."""
+    io = dict(line.split(": ") for line in Path("/proc/self/io").read_text().splitlines())
+    return np.array([int(io["rchar"]) + int(io["wchar"]), time.process_time()])
 
 
-@pytest.mark.xfail(strict=True, reason=ISSUE + "26")
-def test_adding_a_document_does_not_index_or_write_the_earlier_ones_again(monkeypatch, tmp_path):
-    indexed = []
+def random_text(rng, words):
+    return " ".join("".join(rng.choices("abcdefghijklmnopqrstuvwxyz", k=8)) for _ in range(words))
 
-    class CountingBM25(evidencia.index.BM25CorpusSolver):
-        def load_corpus(self, corpus):
-            indexed.extend(corpus)
-            super().load_corpus(corpus)
 
-    monkeypatch.setattr(evidencia.index, "BM25CorpusSolver", CountingBM25)
-    large = "\n\n".join(f"registo {i} " + "palavra " * 20 for i in range(2000))
-    engine = stored_engine(tmp_path)
-    _, first = engine.add_document("geo", large, "geo.txt")
-    indexed.clear()
-    before = bytes_written()
-    engine.add_document("geo", OTHER, "outro.txt")
-    written = bytes_written() - before
-    assert (len({p.text for p in first} & set(indexed)), written < len(large) // 2) == (0, True)
+def stored_engine(path, **cfg):
+    return Evidencia(Config(data_dir=str(path), **cfg), decision=StubDecision(), chat=StubChat(), sources={})
+
+
+def cost_of_an_add(engine, passages):
+    """The mean bytes and CPU seconds of an add, and of the search after it, in a collection of ``passages``."""
+    rng = random.Random(passages)
+    engine.add_document("geo", "\n\n".join(random_text(rng, 20) for _ in range(passages)), "geo.txt")
+    add = search = np.zeros(2)
+    for i in range(100):
+        rare = f"raro{i}"
+        before = used()
+        engine.add_document("geo", f"{rare} {random_text(rng, 20)}", f"{i}.txt")
+        between = used()
+        assert [p.source for p in engine.collection("geo").search(rare, 1)] == [f"{i}.txt"]
+        add, search = add + between - before, search + used() - between
+    return add / 100, search / 100
+
+
+@pytest.mark.parametrize("model", [None, "m"], ids=["bm25", "hybrid"])
+def test_the_cost_of_an_added_document_does_not_grow_with_the_collection(tmp_path, monkeypatch, model):
+    # random text, so compressing a rewritten file does not hide its size; a search after each add, so an index built
+    # at search time counts. The collections differ 16 times in size
+    monkeypatch.setattr(evidencia.pipeline, "Embedder", RareFirst)
+    small, small_search = cost_of_an_add(stored_engine(tmp_path / "small", embedding_model=model), 500)
+    large, large_search = cost_of_an_add(stored_engine(tmp_path / "large", embedding_model=model), 8000)
+    assert (large < 3 * small).all(), (small, large)
+    if model is None:       # a hybrid search reads every vector
+        assert (large_search < 3 * small_search).all(), (small_search, large_search)
 
 
 def test_documents_added_one_by_one_are_all_found_also_after_a_restart(tmp_path):

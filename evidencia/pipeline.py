@@ -18,7 +18,7 @@ from evidencia.gates import Gates, Verdict
 from evidencia.index import Collection, Passage
 from evidencia.observability import ABSTENTIONS, ContextPool
 from evidencia.sources import Source, SourceUnavailable, build_sources
-from evidencia.store import Store
+from evidencia.store import NoCollection, Store
 
 LOG = logging.getLogger("evidencia")
 # "[2]" or "[1, 3]" after a fact: the evidence numbers the chat model cites
@@ -136,15 +136,14 @@ class Evidencia:
                                    self.gates.locale["system_prompt"])
         self._chat = chat
         self._chat_lock = threading.Lock()
-        self._collections_lock = threading.Lock()
         if self.config.embedder:
             self.embed = PluginEmbedder(self.config.embedder, self.config.embedder_config)
         else:
             self.embed = Embedder(self.config.embedding_model) if self.config.embedding_model else None
         width = self.embed.load() if self.embed else None
-        self.store = Store(self.config.data_dir, self.embed.id if self.embed else None,
-                           width) if self.config.data_dir else None
-        self.collections: dict[str, Collection] = self.store.load(self.embed) if self.store else {}
+        self.store = Store(self.config.data_dir, self.embed.id if self.embed else None, width)
+        if self.embed:
+            self.store.embed_stale(self.embed)
         if sources is None:
             sources = build_sources(self.config.sources, self.config.user_agent,
                                     frozenset(self.gates.locale.get("stopwords", ())), self.config.lang,
@@ -153,61 +152,32 @@ class Evidencia:
                                     browserless_url=self.config.browserless_url)
         self.sources: dict[str, Source] = sources
 
-    def _new_collection(self, name: str) -> Collection:
-        return Collection(name, lang=self.config.lang, embed=self.embed)
+    @property
+    def collections(self) -> dict[str, dict]:
+        """The passage count and the sources of every collection, by name."""
+        return self.store.collections()
 
     def collection(self, name: str, create: bool = False) -> Collection:
-        with self._collections_lock:
-            if name not in self.collections:
-                if not create:
-                    raise KeyError(name)
-                self.collections[name] = self._new_collection(name)
-            return self.collections[name]
+        """The named collection. NoCollection when it does not exist; with ``create``, its first document creates it."""
+        col = Collection(name, self.embed, self.store)
+        if col.id is None and not create:
+            raise NoCollection(name)
+        return col
 
     def add_document(self, name: str, content: str | bytes, source: str, fmt: str = "text",
                      url: str = "") -> tuple[Collection, list[Passage]]:
         """Add a document to a collection, making the collection only when the document has passages."""
-        with self._collections_lock:
-            col = self.collections.get(name)
-        if col is None:
-            # embedded outside the lock, so other requests are not held while a large document is embedded
-            fresh = self._new_collection(name)
-            added = fresh.add(content, source, fmt, url)
-            with self._collections_lock:
-                col = self.collections.setdefault(name, fresh)
-            if col is fresh:
-                self._save(col)
-                return col, added
-        added = col.add(content, source, fmt, url)
-        self._save(col)
-        return col, added
+        col = self.collection(name, create=True)
+        return col, col.add(content, source, fmt, url)
 
     def remove_document(self, name: str, source: str) -> int:
-        col = self.collection(name)
-        removed = col.remove(source)
-        if removed:
-            self._save(col)
-        return removed
+        return self.collection(name).remove(source)
 
     def drop_collection(self, name: str) -> None:
-        # under the lock: a collection of the same name, made right after the removal, writes the same files
-        with self._collections_lock:
-            del self.collections[name]
-            if self.store:
-                self.store.delete(name)
-
-    def _save(self, col: Collection) -> None:
-        """Write ``col`` to the store, unless it was dropped while it changed."""
-        with self._collections_lock:
-            if self.store and self.collections.get(col.name) is col:
-                self.store.save(col)
-
-    def collections_snapshot(self) -> dict[str, Collection]:
-        with self._collections_lock:
-            return dict(self.collections)
+        self.store.drop(name)
 
     def targets(self, collection: str | None = None, sources: Sequence[str] = ()) -> list[Source]:
-        """The local collection and the remote sources that a request names. KeyError: no such collection."""
+        """The local collection and the remote sources that a request names. NoCollection: no such collection."""
         unknown = [name for name in sources if name not in self.sources]
         if unknown:
             raise ValueError(f"sources not enabled on this service: {unknown}; enabled: {sorted(self.sources)}")

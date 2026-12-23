@@ -1,4 +1,4 @@
-<!-- agent-hint: Backed by evidencia/index.py (chunk, _html, _markdown, _bounded, MAX_PASSAGE_CHARS, Collection, RRF_K), evidencia/store.py, evidencia/embeddings.py, Evidencia._novel in evidencia/pipeline.py, and the ingest routes in evidencia/api.py. The URL-ingest security statements must stay true: no redirects, a byte limit, off by default. HTML text extraction must never fetch or open anything. -->
+<!-- agent-hint: Backed by evidencia/index.py (chunk, _html, _markdown, _bounded, MAX_PASSAGE_CHARS, Collection, RRF_K), evidencia/store.py (SCHEMA, Store), evidencia/embeddings.py, Evidencia._novel in evidencia/pipeline.py, and the ingest routes in evidencia/api.py. The URL-ingest security statements must stay true: no redirects, a byte limit, off by default. HTML text extraction must never fetch or open anything. -->
 
 # Documents
 
@@ -12,13 +12,30 @@ Set `data_dir` to keep collections on disk:
 data_dir = "collections"
 ```
 
-evidencia writes each collection to one JSON file in that folder, after each change. It loads every file when it starts, so the collections are there after a restart. Deleting a collection deletes its file. Without `data_dir`, collections are in memory and are lost when the service stops.
+evidencia keeps every collection in one SQLite file, `evidencia.db`, in that folder. A change to a document is one transaction: when the service stops in the middle of it, the old document is still there. The cost of an added document depends on the document, not on the size of the collection. Without `data_dir`, collections are in memory and are lost when the service stops.
 
 A relative `data_dir` is relative to the folder where the service starts.
 
-A data directory that used a vector database is read as is, and its passages are embedded again at the first start. The `vectors` directory and the `instance.id` file in it are not used, and the operator can remove them.
+- **Writable.** evidencia must be able to write the folder and the file, also when you only ask questions. A read-only `data_dir` stops the start.
+- **Local disk only.** The file uses a write-ahead log, which a network filesystem does not support. The start stops when SQLite cannot turn the log on, but it cannot detect every network mount.
+- **One instance.** Run one evidencia for each `data_dir`.
+- **Size of the files.** `evidencia.db` does not shrink when you delete documents. SQLite uses the free space again. `evidencia.db-wal` holds the latest changes. When it passes 16 MB, evidencia empties it: new questions wait until the running searches end, for 1 second at most. When a search or a backup takes longer, the file grows, and evidencia tries again after each 16 MB.
 
-With hybrid retrieval, evidencia also writes the embeddings of each collection to `<name>.vectors.npz`, next to its JSON file. The file names the embedder that made them and the passages they belong to. At start, evidencia loads the stored embeddings and does not embed the passages again. It embeds a collection again when the embedder or its settings changed, or when the file does not match the passages, and then saves the new embeddings for the next start. A key or token in `embedder_config` is not part of the embedder's settings, so a new key does not embed the collections again.
+With hybrid retrieval, the file also holds the embeddings of each document and the name of the embedder that made them. At start, evidencia embeds again the documents whose embedder, embedder settings or vector width are not those of the configuration. It saves each document on its own, so an interrupted start continues where it stopped. A key or token in `embedder_config` is not part of the embedder's settings, so a new key does not embed the documents again.
+
+### Backup
+
+Copy the collections with the SQLite command line, also while the service runs:
+
+```bash
+sqlite3 collections/evidencia.db ".backup backup.db"
+```
+
+Do not copy `evidencia.db` alone while the service runs. The latest changes can be in `evidencia.db-wal`.
+
+### JSON collections
+
+At start, evidencia imports each `<name>.json` collection file that it finds in `data_dir`, and renames it to `<name>.json.imported`. It renames a file that it cannot read to `<name>.json.corrupt`. When the collection is already in `evidencia.db`, evidencia does not import the file and renames it to `<name>.json.skipped`. It never replaces an earlier file: a second one gets the ending `.2`. It does not read `<name>.vectors.npz` files: it embeds the imported passages. You can delete the `.imported`, `.skipped` and `.vectors.npz` files after the import, and the `vectors` directory and `instance.id` file of a vector database.
 
 ## Formats
 
@@ -81,7 +98,11 @@ The service can reach every host that it can see on its network, including inter
 
 ## Retrieval
 
-By default, BM25 ranks the passages for each question. A passage that shares no word with the question has a score of zero and is not returned.
+By default, BM25 ranks the passages for each question. A passage that shares no word with the question is not returned. The words are compared without case. In the Latin script they are also compared without accents, so `Evora` finds `Évora`. In other scripts, an accent must be the same. A one-letter word of the question is not used.
+
+The score is the `bm25()` of SQLite FTS5, with k1 = 1.2 and b = 0.75. A word that is in half of the passages or more has almost no weight, so in a small collection the word for its topic does not change the ranking much. [Evaluation](evaluation.md) holds the retrieval measurements.
+
+The time of a search grows with the collection. On a laptop CPU, with 256-dimensional vectors and 20 passages in each document, a hybrid search took 0.05 to 0.3 seconds over 50,000 passages and 0.2 to 1 second over 200,000. A question with common words is slower, and so are many one-passage documents. Keep a collection under 200,000 passages.
 
 Set `embedding_model` to turn on hybrid retrieval:
 
@@ -93,7 +114,7 @@ evidencia then ranks the passages twice: by BM25, and by the cosine similarity o
 
 The `hybrid` extra installs model2vec. The model is a static embedding model of about 500 MB. It runs on the CPU and needs no GPU. It downloads to the Hugging Face cache, and it loads when the service starts. A model that cannot load stops the start.
 
-An added document is embedded once, and only its own passages are embedded. Questions to the collection continue while a document is embedded. They use the passages from before the document, until the new index is ready.
+An added document is embedded once, and only its own passages are embedded. Questions to the collection continue while a document is embedded. They use the passages from before the document, until all of the document is saved.
 
 ### Embedding plugins
 

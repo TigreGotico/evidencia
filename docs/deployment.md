@@ -2,7 +2,7 @@
 
 # Deployment
 
-evidencia runs as one process. With `data_dir`, it keeps its collections in files. Run one instance for each `data_dir`, because two instances do not see each other's changes.
+evidencia runs as one process. With `data_dir`, it keeps its collections in one SQLite file. Run one instance for each `data_dir`, on a local disk. A network filesystem is not supported. Refer to [Persistence](documents.md#persistence) for the backup command.
 
 ## Deployment options
 
@@ -24,7 +24,7 @@ Where its models and data live:
 | Decision model | In the process, on the CPU or a GPU (`local`), or on another server (`http`). One instance with a GPU can serve the model to the others | [Decision models](decision-models.md#one-instance-as-the-backend-of-another) |
 | Chat model | AMALIA on llama.cpp, Ollama, or a hosted provider | [Chat models](generators.md) |
 | Embeddings | None (BM25 only), the built-in model2vec model, or an embeddings plugin | [Documents](documents.md#retrieval) |
-| Vectors | In memory, with files in `data_dir` | [Documents](documents.md#persistence) |
+| Documents and vectors | In a SQLite file in `data_dir`, or in memory | [Documents](documents.md#persistence) |
 
 How clients reach it:
 

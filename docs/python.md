@@ -106,9 +106,10 @@ print(verdict.p, verdict.passed)
 
 | Method | Does |
 | --- | --- |
-| `engine.add_document(name, content, source, fmt="text", url="")` | Adds or replaces a document, and makes the collection if it does not exist. Saves to `data_dir` when it is set |
+| `engine.add_document(name, content, source, fmt="text", url="")` | Adds or replaces a document, and makes the collection if it does not exist. Saves to `data_dir` when it is set. `KeyError` when the collection is deleted during the call |
 | `engine.remove_document(name, source)` | Removes a document and returns the count of removed passages |
-| `engine.drop_collection(name)` | Deletes a collection, and its file in `data_dir` |
+| `engine.drop_collection(name)` | Deletes a collection. `KeyError` when it does not exist |
+| `engine.collections` | The passage count and the sources of each collection, by name |
 | `engine.collection(name)` | Returns the `Collection`. `KeyError` when it does not exist |
 | `collection.search(question, k)` | Returns up to `k` `Passage` objects, best first, without gates |
 

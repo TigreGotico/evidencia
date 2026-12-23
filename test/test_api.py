@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 from conftest import DOC, StubChat, StubDecision
 from evidencia import Config, Evidencia
 from evidencia.api import create_app
+from evidencia.store import NoCollection
 
 Q = "Qual é a capital de Portugal?"
 
@@ -356,7 +357,7 @@ def test_a_body_without_a_length_is_refused():
 
 def test_a_document_removed_while_its_collection_is_dropped_is_404(client):
     def gone(name, source):
-        raise KeyError(name)
+        raise NoCollection(name)
     client.app.state.engine.remove_document = gone
     assert client.delete("/v1/collections/geo/documents/geo.txt").status_code == 404
 
