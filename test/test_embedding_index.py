@@ -1,4 +1,8 @@
 """Embedders by plugin, the incremental index, and the vectors kept on disk."""
+import hashlib
+import math
+import random
+import re
 import threading
 import time
 
@@ -301,3 +305,117 @@ def test_the_api_key_is_not_part_of_the_embedder_id(monkeypatch):
     a = embeddings_module.PluginEmbedder("p", {"model": "x", "key": "old"})
     b = embeddings_module.PluginEmbedder("p", {"model": "x", "key": "new"})
     assert a.id == b.id
+
+
+def scattered(texts):
+    """A pseudo-random row per text, so the similarity order has nothing to do with the words."""
+    rows = np.array([np.random.default_rng(list(hashlib.sha256(t.encode()).digest()[:8])).normal(size=8)
+                     for t in texts], dtype=np.float32)
+    return rows / np.linalg.norm(rows, axis=1, keepdims=True)
+
+
+def brute_force(query, texts, embed):
+    """Every text with its fused score, best first: BM25 (k1 1.5, b 0.75) and cosine rank, added as 1 / (60 + rank)."""
+    tokens = [re.findall(r"\b\w\w+\b", t.lower()) for t in texts]
+    n = len(texts)
+    mean = sum(map(len, tokens)) / n
+    words = [0.0] * n
+    for term in query.split():
+        holding = sum(term in doc for doc in tokens)
+        idf = math.log(1 + (n - holding + 0.5) / (holding + 0.5))
+        for i, doc in enumerate(tokens):
+            words[i] += idf * doc.count(term) / (doc.count(term) + 1.5 * (0.25 + 0.75 * len(doc) / mean))
+    q = embed([query])[0]
+    cosine = [float(np.dot(row, q)) for row in embed(texts)]
+    fused = [0.0] * n
+    for scores, hits in ((words, [i for i in range(n) if words[i] > 0]), (cosine, range(n))):
+        for rank, i in enumerate(sorted(hits, key=lambda i: (-scores[i], i)), 1):
+            fused[i] += 1 / (60 + rank)
+    return [(texts[i], fused[i]) for i in sorted(range(n), key=lambda i: (-fused[i], i))]
+
+
+def test_a_large_collection_is_ranked_as_by_brute_force():
+    pick = random.Random(25)
+    texts = []
+    for i in range(1000):
+        words = ["capital"] * pick.choice((0, 0, 1, 2, 3)) + ["porto"] * pick.choice((0, 0, 0, 1, 2))
+        texts.append(" ".join(words + ["rio"] * pick.randrange(1, 7) + [f"registo{i}"]))
+    col = Collection("geo", embed=scattered)
+    col.add("\n\n".join(texts), "registos.txt")
+    for query in ("capital porto", "serra"):
+        expected = brute_force(query, texts, scattered)
+        assert [(p.text, p.score) for p in col.search(query, 1000)] == expected
+        assert [(p.text, p.score) for p in col.search(query, 7)] == expected[:7]
+
+
+def one_direction(texts):
+    return np.ones((len(texts), 1), dtype=np.float32)
+
+
+def test_equal_words_and_equal_meaning_come_in_the_order_added():
+    texts = [f"capital registo{i}" for i in range(300)]
+    col = Collection("geo", embed=one_direction)
+    col.add("\n\n".join(texts), "registos.txt")
+    assert [p.text for p in col.search("capital", 300)] == texts
+    assert [p.text for p in col.search("serra", 300)] == texts
+
+
+def test_equal_fused_scores_come_in_the_order_added():
+    def crossed(texts):
+        """Against the word order: the passage that ends in "b" is the most similar to the query."""
+        angles = np.array([0.2 if t.endswith(" a") else 0.1 if t.endswith(" b") else 0.0 for t in texts])
+        return np.stack([np.cos(angles), np.sin(angles)], axis=1).astype(np.float32)
+
+    by_words, by_meaning = "capital capital a", "capital rio b"
+    for first, second in ((by_words, by_meaning), (by_meaning, by_words)):
+        col = Collection("geo", embed=crossed)
+        col.add(f"{first}\n\n{second}", "registos.txt")
+        hits = col.search("capital", 2)
+        assert hits[0].score == hits[1].score
+        assert [p.text for p in hits] == [first, second]
+
+
+def test_identical_passages_come_in_the_order_added():
+    row, query = (np.random.default_rng(seed).normal(size=256) for seed in (3, 103))
+
+    def embed(texts):
+        rows = np.array([query if t == "pergunta" else row for t in texts], dtype=np.float32)
+        return rows / np.linalg.norm(rows, axis=1, keepdims=True)
+
+    col = Collection("geo", embed=embed)
+    for i in range(10):
+        col.add("o mesmo paragrafo de texto", f"src{i}")
+    assert [p.source for p in col.search("pergunta", 10)] == [f"src{i}" for i in range(10)]
+
+
+def test_two_groups_of_equal_similarity_each_keep_the_order_added():
+    def two_groups(texts):
+        return np.array([[1, 0] if t == "pergunta" or t.startswith("a ") else [0.6, 0.8] for t in texts],
+                        dtype=np.float32)
+
+    texts = [f"{'ab'[i % 2]} registo{i}" for i in range(600)]
+    col = Collection("geo", embed=two_groups)
+    col.add("\n\n".join(texts), "registos.txt")
+    assert [p.text for p in col.search("pergunta", 600)] == texts[::2] + texts[1::2]
+
+
+def test_many_tied_fused_scores_each_keep_the_order_added():
+    def against_the_words(texts):
+        """The passage with the most words, so the last by words, is the most similar to the query."""
+        angles = np.array([0.0 if t == "capital" else 0.001 * (200 - int(t.split()[-1])) for t in texts])
+        return np.stack([np.cos(angles), np.sin(angles)], axis=1).astype(np.float32)
+
+    texts = ["capital " + "rio " * i + f"x {i}" for i in range(200)]
+    col = Collection("geo", embed=against_the_words)
+    col.add("\n\n".join(texts), "registos.txt")
+    hits = col.search("capital", 200)
+    tied = [(a, b) for a, b in zip(hits, hits[1:]) if a.score == b.score]
+    assert len(tied) == 100
+    assert all(texts.index(a.text) < texts.index(b.text) for a, b in tied)
+
+
+def test_word_search_returns_the_first_added_of_equal_scores():
+    texts = [f"capital registo{i}" for i in range(300)]
+    col = Collection("geo")
+    col.add("\n\n".join(texts), "registos.txt")
+    assert [p.text for p in col.search("capital", 4)] == texts[:4]

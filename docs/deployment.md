@@ -24,7 +24,7 @@ Where its models and data live:
 | Decision model | In the process, on the CPU or a GPU (`local`), or on another server (`http`). One instance with a GPU can serve the model to the others | [Decision models](decision-models.md#one-instance-as-the-backend-of-another) |
 | Chat model | AMALIA on llama.cpp, Ollama, or a hosted provider | [Chat models](generators.md) |
 | Embeddings | None (BM25 only), the built-in model2vec model, or an embeddings plugin | [Documents](documents.md#retrieval) |
-| Vectors | In memory with files in `data_dir`, or a chromadb or qdrant database, on disk or on its own server | [Documents](documents.md#vector-databases) |
+| Vectors | In memory, with files in `data_dir` | [Documents](documents.md#persistence) |
 
 How clients reach it:
 
