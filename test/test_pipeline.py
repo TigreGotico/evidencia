@@ -1,7 +1,7 @@
 import pytest
 
 from conftest import StubChat, StubDecision
-from evidencia import DecisionUnavailable
+from evidencia import Config, DecisionUnavailable
 
 Q = "Qual é a capital de Portugal?"
 CAPITAL = "Lisboa é a capital de Portugal desde o século XIII."
@@ -84,7 +84,7 @@ def test_threshold_is_inclusive(make_engine):
 
 def test_fail_open_answers_ungated(make_engine):
     chat = StubChat()
-    result = make_engine(decision=StubDecision(down=True), chat=chat, top_k=2).answer(Q, "geo")
+    result = make_engine(decision=StubDecision(down=True), chat=chat, top_k=2, fail_open=True).answer(Q, "geo")
     assert result["gates"] == "unavailable"
     assert result["answer"] == "Lisboa."
     assert result["grounded"] is None
@@ -97,6 +97,18 @@ def test_fail_closed_raises(make_engine):
     engine = make_engine(decision=StubDecision(down=True), fail_open=False)
     with pytest.raises(DecisionUnavailable):
         engine.answer(Q, "geo")
+
+
+@pytest.mark.parametrize("call", ["answer", "context"])
+def test_a_down_backend_is_refused_by_default(make_engine, call):
+    engine = make_engine(decision=StubDecision(down=True))
+    with pytest.raises(DecisionUnavailable):
+        getattr(engine, call)(Q, "geo")
+
+
+def test_a_backend_down_at_the_grounding_check_is_refused_by_default(make_engine):
+    with pytest.raises(DecisionUnavailable):
+        make_engine(decision=StubDecision(down_for={"grounded"})).answer(Q, "geo")
 
 
 def test_unknown_collection_raises_key_error(make_engine):
@@ -151,6 +163,12 @@ def test_grounding_backend_down_with_fail_open_is_partial(make_engine):
 def test_grounding_backend_down_with_fail_closed_raises(make_engine):
     with pytest.raises(DecisionUnavailable):
         make_engine(decision=StubDecision(down_for={"grounded"}), fail_open=False).answer(Q, "geo")
+
+
+def test_the_settings_of_a_request_cannot_turn_fail_open_on(make_engine):
+    engine = make_engine(decision=StubDecision(down=True))
+    with pytest.raises(DecisionUnavailable):
+        engine.context(Q, "geo", settings=Config(fail_open=True))
 
 
 @pytest.mark.parametrize("value", [float("nan"), True, 7.0, -0.1, "0.9"])

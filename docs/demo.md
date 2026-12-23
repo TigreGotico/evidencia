@@ -24,7 +24,7 @@ The page fills in while the service works:
 
 - **Outcome.** "Answered" when every gate passed, or "Abstained at" and the name of the gate that stopped the answer, with one line that explains it. The answer cites its evidence as [1], [2]. Click a number to go to that passage.
 - **Evidence.** The passages that the select gate kept, with their select probability, the document they came from, and a link to the page for a public source.
-- **Gate trace.** Each retrieval round, with every candidate passage. A bar shows its select probability, and a mark on the bar shows the threshold. Each passage is labelled "kept as evidence", "dropped", or "not kept" when it passed but more than `top_k` passages passed. Below the passages are the sufficient gate, the draft answer and the grounded gate, each with the same bar.
+- **Gate trace.** Each retrieval round, with every candidate passage. A bar shows its select probability, and a mark on the bar shows the threshold. Each passage is labelled "kept as evidence", "dropped", or "not kept" when it passed but more than `top_k` passages passed. Below the passages are the sufficient gate and the grounded gate, each with the same bar, then the draft answer. The page does not show a draft that the grounded gate stops.
 
 A warning banner, "Gates not applied", says when the gates did not run, because the decision model was unavailable and `fail_open` let the request continue.
 

@@ -14,6 +14,7 @@ from evidencia.sources import SourceUnavailable
 Q = "Qual é a capital de Portugal?"
 REMOTE = ("A capital de Portugal é Lisboa, segundo a enciclopédia.\n\n"
           "Portugal é um país da Península Ibérica.")
+DRAFT = "Lisboa, sem dúvida nenhuma [1]."
 
 
 def remote(name="pt.wikipedia"):
@@ -180,7 +181,7 @@ def test_stream_sends_each_step_then_the_answer():
     assert r.headers["content-type"].startswith("text/event-stream")
     events = parse_sse(r.text)
     assert [n for n, _ in events] == ["candidates"] + ["select"] * 2 + [
-        "evidence", "sufficient", "draft", "grounded", "result"]
+        "evidence", "sufficient", "grounded", "draft", "result"]
     assert events[-1][1]["answer"] == "Lisboa."
 
 
@@ -196,6 +197,48 @@ def test_stream_reports_a_backend_failure_as_an_error_event():
     events = parse_sse(c.post("/v1/answer/stream", json={"question": Q, "collection": "geo"}).text)
     assert [n for n, _ in events] == ["candidates", "error"]
     assert events[-1][1] == {"status": 503, "detail": "decision backend unavailable"}
+
+
+def test_stream_refuses_a_down_backend_by_default():
+    c = client(decision=StubDecision(down=True))
+    events = parse_sse(c.post("/v1/answer/stream", json={"question": Q, "collection": "geo"}).text)
+    assert events[-1] == ("error", {"status": 503, "detail": "decision backend unavailable"})
+
+
+def stream(decision, **cfg):
+    """The text and the events of an answer stream whose chat model writes DRAFT."""
+    c = client(decision=decision, chat=StubChat(DRAFT), **cfg)
+    text = c.post("/v1/answer/stream", json={"question": Q, "collection": "geo"}).text
+    return text, parse_sse(text)
+
+
+def test_stream_never_sends_a_draft_that_the_grounding_check_could_not_read():
+    text, events = stream(StubDecision(down_for={"grounded"}))
+    assert events[-1] == ("error", {"status": 503, "detail": "decision backend unavailable"})
+    assert DRAFT not in text
+
+
+@pytest.mark.parametrize("decision", [{"grounded": 0.1}, {"reject": {"grounded"}}])
+@pytest.mark.parametrize("fail_open", [False, True])
+def test_stream_never_sends_a_draft_that_the_grounding_gate_stops(decision, fail_open):
+    text, events = stream(StubDecision(**decision), fail_open=fail_open)
+    name, result = events[-1]
+    assert (name, result["answer"], result["draft"], result["abstained_at"]) == ("result", None, None, "grounded")
+    assert result["message"] and DRAFT not in text
+
+
+def test_stream_sends_the_draft_after_the_grounding_gate_passes():
+    _, events = stream(StubDecision())
+    assert [n for n, _ in events][-3:] == ["grounded", "draft", "result"]
+    assert events[-2][1] == {"draft": DRAFT, "cited": [1]}
+    assert (events[-1][1]["answer"], events[-1][1]["draft"]) == (DRAFT, DRAFT)
+
+
+@pytest.mark.parametrize("decision, gates", [({"down": True}, "unavailable"), ({"down_for": {"grounded"}}, "partial")])
+def test_stream_with_fail_open_sends_the_unchecked_answer_and_marks_it(decision, gates):
+    _, events = stream(StubDecision(**decision), fail_open=True)
+    assert events[-2][0] == "draft" and events[-2][1]["draft"] == DRAFT
+    assert (events[-1][1]["answer"], events[-1][1]["gates"]) == (DRAFT, gates)
 
 
 def test_demo_page_is_served_unless_turned_off():
@@ -263,7 +306,7 @@ def test_context_names_the_step_that_stopped_it():
 
 def test_a_backend_failure_mid_request_sends_the_ungated_candidates():
     events = []
-    ctx = engine(StubDecision(down=True)).context(Q, "geo", on_event=lambda n, d: events.append((n, d)))
+    ctx = engine(StubDecision(down=True), fail_open=True).context(Q, "geo", on_event=lambda n, d: events.append((n, d)))
     assert events[-1][0] == "gates_unavailable"
     assert [p["id"] for p in events[-1][1]["candidates"]] == [s.passage.id for s in ctx.candidates]
 

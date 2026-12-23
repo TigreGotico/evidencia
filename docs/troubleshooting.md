@@ -34,7 +34,7 @@ Find the message that you see, then do the fix.
 | `the chat model provider refused the API key` | The key is wrong or expired, or it is for a different provider. Make a new key |
 | `the chat model provider does not know the model or the address` | Correct `model` or `api_url` |
 | `the chat model provider is rate limiting or the account has no credit` | Wait a minute, or add credit to the account. Free models on OpenRouter often give this |
-| `decision backend unavailable` | The decision model cannot answer. Read the service log. With `fail_open = true`, answers then come without gates |
+| `decision backend unavailable` | The decision model cannot answer, so evidencia refuses with 503. Read the service log and restore the decision model. With `fail_open = true`, evidencia answers without gates and marks the response `gates: "unavailable"` or `"partial"` |
 | `sources not enabled on this service: [...]` | Add the source to `sources` in the configuration, or do not tick it |
 | `no collection 'x'` | Add a document to that collection first |
 | `name a collection, at least one source, or both` | Choose a collection or tick a source |
