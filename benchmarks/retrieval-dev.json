@@ -1,0 +1,490 @@
+{
+ "code_sha": "e0c3db600e16c0273508064f52f69c116d21eb2e",
+ "split": "dev",
+ "cases": "gates_pt_heldout.json",
+ "cases_sha256": "7ea38065a782e1d38e6e2fabe89748e558540a583cc4f8298252df566af67604",
+ "python": "3.12.13",
+ "sqlite": "3.53.1",
+ "bm25s": "0.3.17",
+ "bootstrap": {
+  "resamples": 2000,
+  "seed": 0
+ },
+ "rule": {
+  "fts5": false,
+  "fts5_accents": false,
+  "fts5_idf": true
+ },
+ "setups": {
+  "corpus": {
+   "collections": 1,
+   "passages": {
+    "min": 120,
+    "median": 120,
+    "max": 120
+   },
+   "questions": 96,
+   "as_written": {
+    "today": {
+     "recall@8": 0.9479166666666666,
+     "any_recall@8": 1.0,
+     "recall@16": 0.9791666666666666,
+     "any_recall@16": 1.0,
+     "mrr": 0.9812500000000001
+    },
+    "fts5": {
+     "recall@8": 0.9479166666666666,
+     "any_recall@8": 1.0,
+     "recall@16": 0.9791666666666666,
+     "any_recall@16": 1.0,
+     "mrr": 0.9817708333333334
+    },
+    "fts5_accents": {
+     "recall@8": 0.9479166666666666,
+     "any_recall@8": 1.0,
+     "recall@16": 0.9791666666666666,
+     "any_recall@16": 1.0,
+     "mrr": 0.9817708333333334
+    },
+    "fts5_idf": {
+     "recall@8": 0.9479166666666666,
+     "any_recall@8": 1.0,
+     "recall@16": 0.96875,
+     "any_recall@16": 1.0,
+     "mrr": 0.9864583333333333
+    },
+    "minus_today": {
+     "fts5": {
+      "recall@8": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "any_recall@8": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "recall@16": {
+       "delta": 0.0,
+       "low": -0.03125,
+       "high": 0.03125
+      },
+      "any_recall@16": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "mrr": {
+       "delta": 0.0005208333333333332,
+       "low": -0.015104166666666667,
+       "high": 0.016145833333333335
+      }
+     },
+     "fts5_accents": {
+      "recall@8": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "any_recall@8": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "recall@16": {
+       "delta": 0.0,
+       "low": -0.03125,
+       "high": 0.03125
+      },
+      "any_recall@16": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "mrr": {
+       "delta": 0.0005208333333333332,
+       "low": -0.015104166666666667,
+       "high": 0.016145833333333335
+      }
+     },
+     "fts5_idf": {
+      "recall@8": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "any_recall@8": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "recall@16": {
+       "delta": -0.010416666666666666,
+       "low": -0.03125,
+       "high": 0.0
+      },
+      "any_recall@16": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "mrr": {
+       "delta": 0.005208333333333333,
+       "low": 0.0,
+       "high": 0.015625
+      }
+     }
+    }
+   },
+   "without_accents": {
+    "today": {
+     "recall@8": 0.9479166666666666,
+     "any_recall@8": 1.0,
+     "recall@16": 0.9583333333333334,
+     "any_recall@16": 1.0,
+     "mrr": 0.9864583333333333
+    },
+    "fts5": {
+     "recall@8": 0.9479166666666666,
+     "any_recall@8": 1.0,
+     "recall@16": 0.9791666666666666,
+     "any_recall@16": 1.0,
+     "mrr": 0.9817708333333334
+    },
+    "fts5_accents": {
+     "recall@8": 0.9375,
+     "any_recall@8": 1.0,
+     "recall@16": 0.9583333333333334,
+     "any_recall@16": 1.0,
+     "mrr": 0.9817708333333334
+    },
+    "fts5_idf": {
+     "recall@8": 0.9479166666666666,
+     "any_recall@8": 1.0,
+     "recall@16": 0.96875,
+     "any_recall@16": 1.0,
+     "mrr": 0.9864583333333333
+    },
+    "minus_today": {
+     "fts5": {
+      "recall@8": {
+       "delta": 0.0,
+       "low": -0.03125,
+       "high": 0.03125
+      },
+      "any_recall@8": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "recall@16": {
+       "delta": 0.020833333333333332,
+       "low": -0.010416666666666666,
+       "high": 0.0625
+      },
+      "any_recall@16": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "mrr": {
+       "delta": -0.0046875,
+       "low": -0.015625,
+       "high": 0.0010416666666666664
+      }
+     },
+     "fts5_accents": {
+      "recall@8": {
+       "delta": -0.010416666666666666,
+       "low": -0.03125,
+       "high": 0.0
+      },
+      "any_recall@8": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "recall@16": {
+       "delta": 0.0,
+       "low": -0.03125,
+       "high": 0.03125
+      },
+      "any_recall@16": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "mrr": {
+       "delta": -0.0046875,
+       "low": -0.015625,
+       "high": 0.0010416666666666664
+      }
+     },
+     "fts5_idf": {
+      "recall@8": {
+       "delta": 0.0,
+       "low": -0.03125,
+       "high": 0.03125
+      },
+      "any_recall@8": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "recall@16": {
+       "delta": 0.010416666666666666,
+       "low": -0.020833333333333332,
+       "high": 0.041666666666666664
+      },
+      "any_recall@16": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "mrr": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      }
+     }
+    }
+   }
+  },
+  "topics": {
+   "collections": 15,
+   "passages": {
+    "min": 4,
+    "median": 11,
+    "max": 37
+   },
+   "questions": 96,
+   "as_written": {
+    "today": {
+     "recall@8": 0.9895833333333334,
+     "any_recall@8": 1.0,
+     "recall@16": 0.9895833333333334,
+     "any_recall@16": 1.0,
+     "mrr": 0.984375
+    },
+    "fts5": {
+     "recall@8": 0.9791666666666666,
+     "any_recall@8": 1.0,
+     "recall@16": 1.0,
+     "any_recall@16": 1.0,
+     "mrr": 0.9895833333333334
+    },
+    "fts5_accents": {
+     "recall@8": 0.9791666666666666,
+     "any_recall@8": 1.0,
+     "recall@16": 1.0,
+     "any_recall@16": 1.0,
+     "mrr": 0.9895833333333334
+    },
+    "fts5_idf": {
+     "recall@8": 0.9895833333333334,
+     "any_recall@8": 1.0,
+     "recall@16": 0.9895833333333334,
+     "any_recall@16": 1.0,
+     "mrr": 0.9895833333333334
+    },
+    "minus_today": {
+     "fts5": {
+      "recall@8": {
+       "delta": -0.010416666666666666,
+       "low": -0.03125,
+       "high": 0.0
+      },
+      "any_recall@8": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "recall@16": {
+       "delta": 0.010416666666666666,
+       "low": 0.0,
+       "high": 0.03125
+      },
+      "any_recall@16": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "mrr": {
+       "delta": 0.005208333333333333,
+       "low": 0.0,
+       "high": 0.015625
+      }
+     },
+     "fts5_accents": {
+      "recall@8": {
+       "delta": -0.010416666666666666,
+       "low": -0.03125,
+       "high": 0.0
+      },
+      "any_recall@8": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "recall@16": {
+       "delta": 0.010416666666666666,
+       "low": 0.0,
+       "high": 0.03125
+      },
+      "any_recall@16": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "mrr": {
+       "delta": 0.005208333333333333,
+       "low": 0.0,
+       "high": 0.015625
+      }
+     },
+     "fts5_idf": {
+      "recall@8": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "any_recall@8": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "recall@16": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "any_recall@16": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "mrr": {
+       "delta": 0.005208333333333333,
+       "low": 0.0,
+       "high": 0.015625
+      }
+     }
+    }
+   },
+   "without_accents": {
+    "today": {
+     "recall@8": 0.9791666666666666,
+     "any_recall@8": 1.0,
+     "recall@16": 0.9791666666666666,
+     "any_recall@16": 1.0,
+     "mrr": 0.9895833333333334
+    },
+    "fts5": {
+     "recall@8": 0.9791666666666666,
+     "any_recall@8": 1.0,
+     "recall@16": 1.0,
+     "any_recall@16": 1.0,
+     "mrr": 0.9895833333333334
+    },
+    "fts5_accents": {
+     "recall@8": 0.9791666666666666,
+     "any_recall@8": 1.0,
+     "recall@16": 0.9895833333333334,
+     "any_recall@16": 1.0,
+     "mrr": 0.9895833333333334
+    },
+    "fts5_idf": {
+     "recall@8": 0.9895833333333334,
+     "any_recall@8": 1.0,
+     "recall@16": 0.9895833333333334,
+     "any_recall@16": 1.0,
+     "mrr": 0.9895833333333334
+    },
+    "minus_today": {
+     "fts5": {
+      "recall@8": {
+       "delta": 0.0,
+       "low": -0.03125,
+       "high": 0.03125
+      },
+      "any_recall@8": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "recall@16": {
+       "delta": 0.020833333333333332,
+       "low": 0.0,
+       "high": 0.052083333333333336
+      },
+      "any_recall@16": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "mrr": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      }
+     },
+     "fts5_accents": {
+      "recall@8": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "any_recall@8": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "recall@16": {
+       "delta": 0.010416666666666666,
+       "low": 0.0,
+       "high": 0.03125
+      },
+      "any_recall@16": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "mrr": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      }
+     },
+     "fts5_idf": {
+      "recall@8": {
+       "delta": 0.010416666666666666,
+       "low": 0.0,
+       "high": 0.03125
+      },
+      "any_recall@8": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "recall@16": {
+       "delta": 0.010416666666666666,
+       "low": 0.0,
+       "high": 0.03125
+      },
+      "any_recall@16": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "mrr": {
+       "delta": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      }
+     }
+    }
+   }
+  }
+ }
+}

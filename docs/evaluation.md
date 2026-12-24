@@ -1,4 +1,4 @@
-<!-- agent-hint: Backed by eval/gates_pt.json, scripts/gate_eval.py and scripts/parity.py. The result tables are outputs of gate_eval.py on that case file; re-run the script and replace the tables together when the cases, the gate questions or a model change. Never edit a number by hand. -->
+<!-- agent-hint: Backed by eval/gates_pt.json, scripts/gate_eval.py and scripts/parity.py, and the retrieval section by scripts/retrieval_eval.py and scripts/ingest_bench.py. The result tables are outputs of gate_eval.py on that case file; re-run the script and replace the tables together when the cases, the gate questions or a model change. Never edit a number by hand. -->
 
 # Evaluation
 
@@ -72,6 +72,44 @@ The script prints each row with the probability of its gate, and `right` when th
 | --- | --- | --- | --- |
 | "Como peço o subsídio de desemprego?" with evidence about the subsequent benefit | sufficient | 0.973 | Passes at 0.5. The model calls the evidence sufficient |
 | "Quantos habitantes tem Ponta Delgada?" with an answer that calls 2011 the latest count | grounded | 0.753 | Stopped at 0.8 |
+
+## Retrieval and ingestion
+
+```bash
+.venv/bin/python scripts/retrieval_eval.py benchmarks/retrieval-dev.json --split dev
+.venv/bin/python scripts/ingest_bench.py benchmarks/ingest-json-store.json
+```
+
+`scripts/retrieval_eval.py` measures how often the lexical search finds the gold passages of the answerable questions in `eval/gates_pt_heldout.json`. It compares `Collection.search` without an embedder with three ways to search with SQLite FTS5, and records recall@8, recall@16 and MRR with paired bootstrap intervals in `benchmarks/retrieval-dev.json` and `benchmarks/retrieval-test.json`. Choose on dev and report on test.
+
+`scripts/ingest_bench.py` adds documents one at a time to a file store and records the bytes read and written, the CPU time and the search time per block of documents, in `benchmarks/ingest-json-store.json`. It reads `/proc/self/io`, so it runs on Linux only.
+
+Each result file names the last commit that changed `evidencia/`, and each retrieval result also holds the sha256 of its case file.
+
+The scores below are percentages over the questions as written. `corpus` searches all passages of a split, and `topics` searches only the passages that share a topic with the gold passages. The dev split has 96 questions and the test split 142.
+
+| Split, setup, measure | Today | FTS5 `bm25()` | Corrected IDF |
+| --- | --- | --- | --- |
+| dev, corpus, recall@8 | 94.79 | 94.79 | 94.79 |
+| dev, corpus, recall@16 | 97.92 | 97.92 | 96.88 |
+| dev, corpus, MRR | 98.12 | 98.18 | 98.65 |
+| dev, topics, recall@8 | 98.96 | 97.92 | 98.96 |
+| dev, topics, recall@16 | 98.96 | 100.00 | 98.96 |
+| dev, topics, MRR | 98.44 | 98.96 | 98.96 |
+| test, corpus, recall@8 | 91.55 | 92.25 | 92.25 |
+| test, corpus, recall@16 | 95.07 | 96.48 | 94.37 |
+| test, corpus, MRR | 94.11 | 94.48 | 95.16 |
+| test, topics, recall@8 | 95.07 | 97.18 | 94.37 |
+| test, topics, recall@16 | 98.59 | 99.30 | 98.59 |
+| test, topics, MRR | 95.90 | 95.01 | 96.37 |
+
+The rule for the native `bm25()` of FTS5 is a recall@8 at most 1 point below today on both setups. It fails the rule only on the dev topic groups, by one question: one of 96 is 1.04 points against a 1-point rule. On the test split it passes on both setups, and it has the higher recall@8 on topic groups (97.18 against 94.37 for the corrected IDF) and the higher recall@16 on the whole corpus (96.48 against 94.37). The corrected IDF has the higher MRR (96.37 against 95.01 on the test topic groups). The evidence does not clearly favour either.
+
+The corrected IDF does not score as today does:
+
+- BM25 k1 is 1.5 today and 1.2 in FTS5.
+- FTS5 as compared here folds accents; today's search does not.
+- FTS5 counts one-letter words in the length of a passage; today's search does not.
 
 ## Backend parity
 
