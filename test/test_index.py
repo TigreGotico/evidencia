@@ -79,6 +79,11 @@ def test_the_text_of_a_pdf_is_read():
     assert chunk(pdf(text), "pdf") == [text]
 
 
+@pytest.mark.parametrize("text", ["Lisbon is the capital of Portugal.", "Total: 42"])
+def test_a_short_paragraph_of_a_pdf_is_kept(text):
+    assert chunk(pdf(text), "pdf") == [text]
+
+
 def test_malformed_pdf_is_a_value_error():
     with pytest.raises(ValueError, match="could not read the pdf"):
         chunk(b"%PDF-1.4 not really a pdf", "pdf")
