@@ -42,8 +42,8 @@ def read(source: RemoteSource, send, url: str, **kwargs) -> bytes:
     return bytes(body[:source.max_bytes])
 
 
-def decode_json(body: bytes):
+def decode_json(body: bytes, **options):
     # a reply that FlareSolverr solved is the page a browser shows, with the JSON inside its <pre>
     if page := PAGE_PRE.match(body):
         body = unescape(page[1].decode("utf-8")).encode("utf-8")
-    return json.loads(body)
+    return json.loads(body, **options)

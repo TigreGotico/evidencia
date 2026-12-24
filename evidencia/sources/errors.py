@@ -11,6 +11,10 @@ class SourceUnavailable(RuntimeError):
     """A remote source could not be reached or returned something unreadable."""
 
 
+class Refused(SourceUnavailable):
+    """A request that evidencia did not send, to keep within what a service accepts."""
+
+
 class SourceFault(SourceUnavailable):
     """A source replied in a form evidencia could not use, or evidencia's code for that source failed."""
     reported = False        # counted and logged; readers of one fetch receive one error

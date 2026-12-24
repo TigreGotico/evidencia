@@ -1,0 +1,31 @@
+[
+ {
+  "IndicadorCod": "0012918",
+  "IndicadorDsg": "População residente (N.º) por Local de residência (NUTS - 2024), Sexo e Grupo etário; Anual - INE, Estimativas anuais da população residente",
+  "MetaInfUrl": "https://www.ine.pt/bddXplorer/htdocs/minfo.jsp?var_cd=0012918&lingua=PT",
+  "DataExtracao": "2026-12-23T21:45:39.602Z",
+  "DataUltimoAtualizacao": "2026-06-22",
+  "UltimoPref": "2025",
+  "Dados": {
+   "2025": [
+    {
+     "geocod": "1120303",
+     "geodsg": "Braga",
+     "dim_3": "T",
+     "dim_3_t": "HM",
+     "dim_4": "T",
+     "dim_4_t": "Total",
+     "ind_string": "212 635",
+     "valor": "212635"
+    }
+   ]
+  },
+  "Sucesso": {
+   "Verdadeiro": [
+    {
+     "Msg": "OK"
+    }
+   ]
+  }
+ }
+]
