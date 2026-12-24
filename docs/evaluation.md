@@ -58,6 +58,24 @@ These counts come from the same cases that they describe, so they overstate how 
 
 Both models can call partial evidence sufficient for a question that needs two facts. More retrieval rounds do not help when the first round already passes.
 
+## Judging offline
+
+`scripts/e2e_eval.py` runs the held-out cases through the whole pipeline and needs a judge for each draft. Do not let the chat model that wrote the drafts be that judge: it tends to accept its own mistakes. A judge of the same size on the same machine is often not available, so judging is a separate step.
+
+```bash
+.venv/bin/python scripts/e2e_eval.py --split test --config evidencia.toml --judge none --out gated.json
+.venv/bin/python scripts/e2e_eval.py --export-judging gated.json --out sheet.jsonl
+.venv/bin/python scripts/e2e_eval.py --import-judging gated.json --verdicts verdicts.jsonl --judge-name "who judged"
+```
+
+The run without a judge reports refusals, rejected decisions and errors. It leaves out the answer rate, the wrong answers and the figures on what the chat model declined.
+
+Each line of the sheet has an `id`, the `question`, the `reference` answer, the `passages` and the `draft`. It does not say whether the gates were on, which model wrote the draft or what a gate decided, and the lines are shuffled. To judge several runs together, merge their sheets with `sort -u a.jsonl b.jsonl > sheet.jsonl`, which also mixes the runs.
+
+The judge writes one line per draft, `{"id": "...", "verdict": "..."}`. For an answerable question the verdict is `correct`, `partial`, `wrong` or `declined`. For a question with a `null` reference it is `wrong`, when the draft asserts an answer, or `declined`. `judge_error` marks a draft that the judge could not grade.
+
+The import takes the verdicts of one run. It refuses an id that the run does not have, two verdicts that differ for one id and a draft without a verdict. From merged sheets, keep for each run the lines whose id is in its own sheet. The results file records the judge name and the SHA-256 of the verdict file.
+
 ## Regression rows
 
 `eval/regressions_pt.json` holds answers from live runs that the gates passed and should have stopped, with the evidence and the draft as the run returned them. Claude Opus 5.5 set the labels from the evidence text. No person reviewed them. The rows are not part of the case file and do not change the tables above.
