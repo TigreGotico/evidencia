@@ -70,6 +70,8 @@ class Config:
     vector_db_config: dict[str, Any] = field(default_factory=dict)
     dedupe_threshold: float | None = None              # drop a candidate this similar to one already seen
     ui: bool = True                                    # serve the demo page at /
+    mcp: bool = True                                   # serve the MCP tools at /mcp, when the mcp extra is installed
+    mcp_allowed_hosts: list[str] = field(default_factory=list)   # Host values /mcp accepts beside the local ones
     log_format: str = "text"                           # text, or json for one JSON object per line
     log_level: str = "INFO"                            # DEBUG adds one line per select decision
 
@@ -86,6 +88,8 @@ class Config:
                 raise ValueError(f"{name} must be an integer of at least 1, got {value!r}")
         if self.api_key == "":
             raise ValueError("api_key is empty; leave it out to run without authentication")
+        if not isinstance(self.mcp_allowed_hosts, list) or not all(isinstance(h, str) for h in self.mcp_allowed_hosts):
+            raise ValueError(f"mcp_allowed_hosts must be a list of host names, got {self.mcp_allowed_hosts!r}")
         from evidencia.sources import CATALOG
         if not isinstance(self.sources, list) or not all(isinstance(n, str) for n in self.sources):
             raise ValueError(f"sources must be a list of source names, got {self.sources!r}")

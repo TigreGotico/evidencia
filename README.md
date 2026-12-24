@@ -32,7 +32,7 @@ Resposta:  Não tenho informação suficiente para responder a essa pergunta.
 - **Public sources.** Wikipédia, Wikisource, Wikcionário, Wikidata, Dicionário Aberto and Arquivo.pt. Public services and service desks such as employment centres on gov.pt, municipality and parish facts and postal codes from geoapi.pt, IPMA weather forecasts, warnings, earthquakes, sea state and UV index, the open datasets on dados.gov.pt and the Cascais, Águeda, Porto and SNS catalogues, companies by NIF or name from VIES and GLEIF, .pt domains from DNS.pt, fuel prices from DGEG, Carris Metropolitana bus lines and alerts, IEFP job offers, and RTP headlines. All are searched at question time with no API key.
 - **A chat model of your choice.** [AMALIA](https://huggingface.co/duarteocarmo/AMALIA-9B-0626-DPO-GGUF), a European Portuguese model, on your own GPU. Or Claude, OpenAI, OpenRouter, OpenCode, Ollama, or any OpenAI-compatible server.
 - **A demo page** that shows each gate decide, live.
-- **An MCP server**, so that Claude Desktop, Claude Code or OpenCode can use evidencia as a tool.
+- **An MCP server** at `/mcp` and over stdio, so that Claude Desktop, Claude Code or OpenCode can use evidencia as a tool.
 - **An HTTP API**, with a streaming endpoint, for your own programs.
 
 evidencia is an in-house research service. The default decision model, [Jevásio-0.8B-v2](https://huggingface.co/TigreGotico/jevasio-0.8b-v2), is licensed CC BY-NC-SA 4.0: research and non-commercial use only. Refer to [Decision models](docs/decision-models.md) for the alternatives.
@@ -99,7 +99,7 @@ No GPU? Use Claude or another hosted model instead of AMALIA: refer to [Chat mod
 | [Chat models](docs/generators.md) | AMALIA, Claude, OpenAI, OpenRouter, OpenCode, Ollama and API keys |
 | [Documents](docs/documents.md) | Formats, passages, persistence, hybrid retrieval and near-duplicates |
 | [Public sources](docs/sources.md) | The twenty-one public sources, their licences, and how they are searched |
-| [Agents](docs/agents.md) | Connect Claude Desktop, Claude Code or OpenCode through MCP |
+| [Agents](docs/agents.md) | Connect Claude Desktop, Claude Code or OpenCode through MCP, with a URL and a key |
 | [Demo page](docs/demo.md) | The web page that shows each gate decide |
 | [HTTP API](docs/api.md) | Every endpoint, with request and response examples |
 | [Vendor APIs](docs/vendor-apis.md) | Chat through the OpenAI, Ollama, Anthropic and Gemini APIs, and the OpenAI vector-store search |

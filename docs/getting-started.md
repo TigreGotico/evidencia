@@ -25,7 +25,7 @@ uv pip install --python .venv/bin/python --prerelease=allow -e ".[local,hybrid,m
 | --- | --- |
 | `local` | Runs the decision model in the same process (torch, transformers, peft) |
 | `hybrid` | Embeddings for hybrid retrieval (model2vec) |
-| `mcp` | The MCP server for agents |
+| `mcp` | The MCP server for agents, at `/mcp` and over stdio |
 | `generators` | Chat engine plugins, loaded by their plugin name, for engines that have no preset |
 | `test` | pytest, httpx and mcp |
 

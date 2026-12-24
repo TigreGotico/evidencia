@@ -455,6 +455,14 @@ def create_app(config: Config | None = None, engine: Evidencia | None = None) ->
     def check_grounding(body: GroundingIn):
         return engine.check_grounding(body.question, body.evidence, body.answer).as_dict()
 
+    if config.mcp:
+        try:
+            from evidencia import mcp_server
+        except ImportError as e:
+            LOG.info("/mcp is not served, install the mcp extra: %s", e)
+        else:
+            mcp_server.mount(app, config, Depends(auth), max_body)
+
     if config.ui:
         page = (resources.files("evidencia") / "web" / "index.html").read_text(encoding="utf-8")
 
