@@ -41,6 +41,8 @@ wikidata https://www.wikidata.org/wiki/Q597 Lisboa: capital e maior cidade de Po
 
 A call can name a collection, sources, or both. Refer to [Public sources](sources.md).
 
+`parlamento` and `eleicoes` read large files. Call `engine.start()` once, and threads read them: a question in that time gets `a carregar` from the source, and no later question waits for a new read. `evidencia serve` calls it. Without the call, the question that needs a file reads it, and waits.
+
 ## Watch each step
 
 `context()` and `answer()` take `on_event`, a function that gets the name and the data of each step. The names and the data are the same as the events of `POST /v1/answer/stream`. In Python, `answer()` sends `draft` before the grounded gate checks it, so do not show that text to users before `answer()` returns an answer:

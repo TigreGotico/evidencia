@@ -30,7 +30,9 @@ def main(argv=None):
     config = Config.load(args.config)
     configure_logging(config.log_format, config.log_level)
     # the service logs each request itself, with its request id, so uvicorn's access log is off
-    uvicorn.run(create_app(config), host=args.host, port=args.port, log_config=None, access_log=False)
+    app = create_app(config)
+    app.state.engine.start()
+    uvicorn.run(app, host=args.host, port=args.port, log_config=None, access_log=False)
 
 
 if __name__ == "__main__":

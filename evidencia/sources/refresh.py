@@ -7,7 +7,7 @@ import time
 from typing import TYPE_CHECKING, Callable
 
 from evidencia.sources.breaker import BREAKER_PAUSE
-from evidencia.sources.errors import SourceFault, classify
+from evidencia.sources.errors import SourceFault, SourceLoading, classify
 
 if TYPE_CHECKING:
     from evidencia.sources.base import RemoteSource
@@ -66,3 +66,56 @@ def refreshed(fetch: Callable) -> property:
     name = fetch.__name__
     return property(lambda source: source._lists.setdefault(name, Refreshed()).get(source, name, fetch),
                     doc=fetch.__doc__)
+
+
+class Background(Refreshed):
+    """A value that threads read, so that no question waits for it. A reader gets the held value while one thread
+    reads it again, and SourceLoading before the first read ends."""
+
+    def __init__(self):
+        super().__init__()
+        self.reading = threading.Lock()     # held while a thread reads
+        self.refused: tuple[float, Exception | None] = (0.0, None)     # until when the first read is not tried again
+
+    def get(self, source: RemoteSource, name: str, fetch: Callable):
+        hit = self.hit
+        now = time.monotonic()
+        if hit and now < hit[1]:
+            return hit[2]
+        until, error = self.refused
+        if not hit and now < until:
+            raise error
+        if not self.reading.locked():
+            threading.Thread(target=self.load, args=(source, name, fetch), daemon=True).start()
+        if hit:
+            return hit[2]
+        raise SourceLoading(f"{source.name}: a carregar")
+
+    def load(self, source: RemoteSource, name: str, fetch: Callable):
+        """Read the value in this thread, unless another thread is reading it."""
+        if not self.reading.acquire(blocking=False):
+            return
+        try:
+            super().get(source, name, fetch)
+        except Exception as e:      # the next reader gets it, and counts it
+            self.refused = (time.monotonic() + BREAKER_PAUSE, e)
+        finally:
+            self.reading.release()
+
+
+class preloaded:
+    """As ``refreshed``, and read by a thread when the source is started: see ``Background``."""
+
+    def __init__(self, fetch: Callable):
+        self.fetch = fetch
+        self.name = fetch.__name__
+        self.__doc__ = fetch.__doc__
+
+    def entry(self, source: RemoteSource) -> Refreshed:
+        return source._lists.setdefault(self.name, Background() if source.background else Refreshed())
+
+    def load(self, source: RemoteSource):
+        self.entry(source).load(source, self.name, self.fetch)
+
+    def __get__(self, source: RemoteSource | None, owner: type):
+        return self if source is None else self.entry(source).get(source, self.name, self.fetch)

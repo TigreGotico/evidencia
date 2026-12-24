@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
+  <id>tag:github.com,2008:/legalize-dev/legalize-pt/commits/main/pt/1966/DRE-1966-47344-477358.md</id>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/ac50f6136e80244a3cb5f3066956be67adab418a</id>
+    <link type="text/html" rel="alternate" href="https://github.com/legalize-dev/legalize-pt/commit/ac50f6136e80244a3cb5f3066956be67adab418a"/>
+    <updated>2027-01-01T00:00:00Z</updated>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/32ceefb6664b3a8fc04c620665b547fad2813982</id>
+    <link type="text/html" rel="alternate" href="https://github.com/legalize-dev/legalize-pt/commit/32ceefb6664b3a8fc04c620665b547fad2813982"/>
+    <updated>2026-07-01T00:00:00Z</updated>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/a2ecf718e69eab6e825020a0d227cc56bc36ff9b</id>
+    <link type="text/html" rel="alternate" href="https://github.com/legalize-dev/legalize-pt/commit/a2ecf718e69eab6e825020a0d227cc56bc36ff9b"/>
+    <updated>2025-04-02T00:00:00Z</updated>
+  </entry>
+</feed>

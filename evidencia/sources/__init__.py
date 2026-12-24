@@ -12,16 +12,20 @@ from evidencia.sources.catalogues import (AguedaDados, CascaisDados, Ckan, Dados
 from evidencia.sources.dgeg import Dgeg
 from evidencia.sources.dicionario_aberto import DicionarioAberto
 from evidencia.sources.dns_pt import DnsPt
+from evidencia.sources.eleicoes import Eleicoes
 from evidencia.sources.errors import SourceFault, SourceUnavailable
 from evidencia.sources.geoapi_pt import GeoApiPt
 from evidencia.sources.gleif import Gleif
 from evidencia.sources.gov_pt import GovPt
 from evidencia.sources.iefp import Iefp
 from evidencia.sources.ipma import Ipma
+from evidencia.sources.legislacao import Legislacao
 from evidencia.sources.mediawiki import MediaWiki, Wikipedia, Wikisource, Wiktionary
 from evidencia.sources.nif import valid_nif
+from evidencia.sources.parlamento import Parlamento
 from evidencia.sources.rss import Rss, RtpNoticias
 from evidencia.sources.text import tails
+from evidencia.sources.tribunal_constitucional import TribunalConstitucional
 from evidencia.sources.vies import Vies
 from evidencia.sources.wikidata import Wikidata
 
@@ -29,7 +33,8 @@ from evidencia.sources.wikidata import Wikidata
 CATALOG: dict[str, type[RemoteSource]] = {cls.name: cls for cls in
                                           (Wikipedia, Wikisource, Wiktionary, Wikidata, DicionarioAberto, ArquivoPt,
                                            GovPt, GeoApiPt, Ipma, DadosGov, Vies, Gleif, DnsPt, Dgeg, CarrisMetropolitana, RtpNoticias,
-                                           CascaisDados, AguedaDados, PortoDados, SnsTransparencia, Iefp)}
+                                           CascaisDados, AguedaDados, PortoDados, SnsTransparencia, Iefp,
+                                           Parlamento, Legislacao, TribunalConstitucional, Eleicoes)}
 
 
 def build_sources(names: list[str], user_agent: str, stopwords: frozenset[str], lang: str, timeout: float,
