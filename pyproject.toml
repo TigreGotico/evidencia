@@ -46,7 +46,7 @@ local = [
 hybrid = [
     "model2vec>=0.6",
 ]
-# let an agent use a running service through the Model Context Protocol
+# serve the MCP tools at /mcp, and run the stdio MCP server
 mcp = [
     "mcp>=2.3",
 ]

@@ -11,7 +11,7 @@ WORKDIR /src
 COPY pyproject.toml README.md LICENSE ./
 COPY evidencia ./evidencia
 # the container reaches its chat model over HTTP, through a built-in generator
-RUN uv pip install --no-cache --prerelease=allow ".[local,hybrid]"
+RUN uv pip install --no-cache --prerelease=allow ".[local,hybrid,mcp]"
 
 RUN useradd --create-home --uid 1000 evidencia && mkdir -p /models /collections \
  && chown evidencia /models /collections

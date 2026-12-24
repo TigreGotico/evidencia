@@ -32,7 +32,7 @@ How clients reach it:
 | --- | --- | --- |
 | A program, with HTTP and JSON | The evidencia HTTP API | [HTTP API](api.md) |
 | A person, in a browser | The demo page at `/` | [Demo page](demo.md) |
-| An agent: Claude Desktop, Claude Code, OpenCode | `evidencia mcp` | [Agents](agents.md) |
+| An agent: Claude Desktop, Claude Code, OpenCode | MCP at `/mcp`, or `evidencia mcp` over stdio | [Agents](agents.md) |
 | A client of OpenAI, Ollama, Anthropic, Gemini, Cohere, TGI or Bedrock | ovos-persona-server with the evidencia chat plugin | [Vendor APIs](vendor-apis.md#chat-through-ovos-persona-server) |
 | An OpenAI RAG tool | The OpenAI vector store search of evidencia | [Vendor APIs](vendor-apis.md#vector-store-search) |
 | An OVOS persona or voice assistant | The evidencia plugins | [OVOS personas](#ovos-personas) |
@@ -53,7 +53,7 @@ podman build -t evidencia -f Containerfile --build-arg TORCH_INDEX=https://downl
 
 What the image holds:
 
-- evidencia with the `local` and `hybrid` extras, so the decision model and the embedding model run inside the container.
+- evidencia with the `local`, `hybrid` and `mcp` extras, so the decision model and the embedding model run inside the container, and the service serves `/mcp`.
 - The built-in chat model presets. They call the chat model over HTTP, so the image needs no chat engine package.
 - A non-root user with uid 1000, the models directory `/models` (`HF_HOME`), and the collections directory `/collections`. Both are volumes.
 
@@ -131,7 +131,7 @@ ovos-persona-server serves such a persona to the vendor APIs. An OVOS voice assi
 
 ## Authentication
 
-Set `api_key`, or `EVIDENCIA_API_KEY`, before other hosts can reach the port. Then every `/v1` call must send `Authorization: Bearer <key>`. `GET /`, `GET /health` and the OpenAPI pages (`/docs`, `/redoc`, `/openapi.json`) stay open. When a call returns 401, the demo page asks for the key.
+Set `api_key`, or `EVIDENCIA_API_KEY`, before other hosts can reach the port. Then every `/v1` and `/mcp` call must send `Authorization: Bearer <key>`. `GET /`, `GET /health` and the OpenAPI pages (`/docs`, `/redoc`, `/openapi.json`) stay open. When a call returns 401, the demo page asks for the key.
 
 ```bash
 EVIDENCIA_API_KEY=change-me podman-compose up

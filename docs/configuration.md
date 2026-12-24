@@ -44,7 +44,7 @@ An unknown key stops the service when it starts, with an error that names the ke
 | `fail_open` | `true` | When the decision backend is unavailable: `true` answers without gates, `false` returns 503. Refer to [Gates](gates.md) |
 | `generator` | `amalia` | The chat model that writes answers: a preset such as `amalia` or `anthropic`, or the plugin name of a chat engine, such as `ovos-chat-openai-plugin`. Refer to [Chat models](generators.md) |
 | `generator_config` | `{}` | Settings for the chat model: `api_url`, `model`, `key`, `max_tokens`, `temperature`, `timeout`, and `effort` for Claude. For a plugin, its own settings, and evidencia adds a `system_prompt` unless you set one |
-| `api_key` | none | Bearer token that every `/v1` call must send. An empty string is an error: leave the key out to run without a token |
+| `api_key` | none | Bearer token that every `/v1` and `/mcp` call must send. An empty string is an error: leave the key out to run without a token |
 | `allow_url_ingest` | `false` | Lets clients make the service fetch a URL. Refer to [Documents](documents.md) |
 | `max_document_bytes` | `20000000` | Largest document accepted, in bytes |
 | `data_dir` | none | Folder that keeps the collections across restarts. Without it, collections are in memory. Refer to [Documents](documents.md) |
@@ -61,6 +61,8 @@ An unknown key stops the service when it starts, with an error that names the ke
 | `flaresolverr_url` | none | A FlareSolverr server. A GET that a site refuses is sent again through it |
 | `browserless_url` | none | A browserless server, for `transport = "browserless"` |
 | `ui` | `true` | Serves the [demo page](demo.md) at `/` |
+| `mcp` | `true` | Serves the MCP tools at `/mcp` when the `mcp` extra is installed. Refer to [Agents](agents.md) |
+| `mcp_allowed_hosts` | `[]` | `Host` values that `/mcp` accepts beside the local ones. Empty: any with `api_key`, local only without it. Refer to [Agents](agents.md#access-rules) |
 | `log_format` | `text` | `text`, or `json` for one JSON object per line. Refer to [Observability](observability.md) |
 | `log_level` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR`, in any case. `DEBUG` applies to the lines of evidencia only, and adds a line for each select decision |
 
