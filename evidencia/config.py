@@ -50,7 +50,7 @@ class Config:
     max_request_candidates: int = 64   # the largest n_candidates a request may ask for
     max_request_rounds: int = 4        # the largest max_rounds a request may ask for
     allow_lower_thresholds: bool = False   # let a request set a threshold below the server's; above is always allowed
-    fail_open: bool = True      # decision backend down: answer ungated (True) or refuse (False)
+    fail_open: bool = False     # decision backend down: refuse (False) or answer ungated (True)
     generator: str | None = "amalia"                   # a built-in preset, or a chat engine plugin name
     generator_config: dict[str, Any] = field(default_factory=dict)
     api_key: str | None = None                         # bearer token required by the HTTP API, if set

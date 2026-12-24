@@ -10,7 +10,7 @@ evidencia answers questions in European Portuguese (pt-PT) from your documents a
 2. **Sufficient.** Is the selected evidence enough to answer? If not, evidencia retrieves more passages and asks again.
 3. **Grounded.** Is every fact in the generated answer supported by the evidence?
 
-When a gate fails, evidencia does not answer. Each response gives the probability and the threshold of each gate that ran, the evidence with its links, and the passage numbers that the answer cites.
+When a gate fails, evidencia does not answer. Each response gives the probability and the threshold of each gate that ran, the evidence with its links, and the passage numbers that the answer cites. When the decision model is unavailable, evidencia returns 503. With `fail_open = true` it answers without gates and marks the response `gates: "unavailable"` or `"partial"`.
 
 ```text
 Pergunta:  Quando foi construída a Torre de Belém?        (pt.wikipedia + arquivo.pt)

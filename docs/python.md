@@ -43,7 +43,7 @@ A call can name a collection, sources, or both. Refer to [Public sources](source
 
 ## Watch each step
 
-`context()` and `answer()` take `on_event`, a function that gets the name and the data of each step. The names and the data are the same as the events of `POST /v1/answer/stream`:
+`context()` and `answer()` take `on_event`, a function that gets the name and the data of each step. The names and the data are the same as the events of `POST /v1/answer/stream`. In Python, `answer()` sends `draft` before the grounded gate checks it, so do not show that text to users before `answer()` returns an answer:
 
 ```python
 def show(name, data):

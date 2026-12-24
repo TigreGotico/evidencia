@@ -136,7 +136,7 @@ Each response also has `sources`, one row for each target, with `candidates`, `d
 }
 ```
 
-When the backend is unavailable and `fail_open` is true, every `p_select` is `null` and `gates` is `unavailable`. A passage that the model refuses has `p_select` `null`, and the other passages keep their scores.
+When the backend is unavailable, the call returns 503. With `fail_open = true`, every `p_select` is `null` and `gates` is `unavailable`. A passage that the model refuses has `p_select` `null`, and the other passages keep their scores.
 
 ## Context
 
@@ -167,7 +167,7 @@ Then check your answer with `POST /v1/check/grounding`.
 | `cited` | The evidence numbers that the answer cites, each once, from low to high. `[1]` is the first item of `evidence` |
 | `abstained_at` | `retrieve`, `select`, `sufficient`, `grounded`, or `null` |
 | `message` | A sentence to show the user when `answer` is `null` |
-| `draft` | The answer that the chat model wrote, also when the grounded gate rejected it. For audit only |
+| `draft` | The answer that the chat model wrote, also when the grounded gate rejected it. For audit only. The answer stream does not send a rejected draft |
 | `grounded` | `{"p", "threshold", "passed"}`, or `null` when the check did not run |
 
 `gates` can also be `partial`. Refer to [Gates](gates.md) for the meaning of each value.
@@ -237,10 +237,12 @@ data: {"round": 1, "p": 0.9975, "threshold": 0.5, "passed": true}
 | `evidence` | `round`, and the evidence `passages` after that round |
 | `sufficient` | `round`, and `p`, `threshold`, `passed`. Or `skipped`: `"no evidence"`, or `"same evidence"` with the earlier verdict |
 | `gates_unavailable` | `candidates`, the ungated passages |
-| `draft` | `draft` and `cited` |
 | `grounded` | `p`, `threshold`, `passed` |
+| `draft` | `draft` and `cited`. Sent only when the draft is the answer |
 | `result` | The body that `/v1/answer` or `/v1/context` gives |
 | `error` | `status` and `detail`, the same as the HTTP error would give |
+
+The stream sends the text that the chat model wrote only after the grounded gate passes, or when the gate does not run because `fail_open` is `true`. Otherwise no event carries it, and `draft` in `result` is `null`.
 
 The stream ends after `result` or `error`. When the client closes the stream, evidencia stops the request before its next step, so a closed stream asks the decision model no more questions. A request that is not valid, names a missing collection or names a source that is not enabled fails before the stream starts, with the HTTP status in the errors table.
 
@@ -282,7 +284,7 @@ This call does not apply `fail_open`. When the backend is unavailable, it return
                "reachable": true, "error": null},
   "generator": "amalia",
   "generator_configured": true,
-  "fail_open": true,
+  "fail_open": false,
   "thresholds": {"select": 0.5, "sufficient": 0.5, "grounded": 0.8},
   "retrieval": {"n_candidates": 8, "top_k": 4, "max_rounds": 2, "hybrid": true, "dedupe_threshold": 0.95},
   "sources": ["arquivo.pt", "dicionario-aberto", "pt.wikipedia", "pt.wikisource", "pt.wiktionary", "wikidata"],

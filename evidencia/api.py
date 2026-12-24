@@ -371,7 +371,8 @@ def create_app(config: Config | None = None, engine: Evidencia | None = None) ->
 
     @app.post("/v1/answer/stream", dependencies=[Depends(auth)])
     def answer_stream(body: StreamIn, request: Request):
-        """Server-sent events: one event per pipeline step, then ``result`` with the body of /v1/answer or /v1/context."""
+        """Server-sent events: one event per pipeline step, then ``result`` with the body of /v1/answer or /v1/context.
+        The draft is sent only when it is the answer."""
         check_targets(body)
         cfg = settings(body)
         events: queue.Queue = queue.Queue()
@@ -380,12 +381,17 @@ def create_app(config: Config | None = None, engine: Evidencia | None = None) ->
         def emit(name: str, data: dict):
             if left.is_set():
                 raise StreamClosed
-            events.put((name, data))
+            if name != "draft":     # sent only with an answer, so an unchecked or rejected draft stays here
+                events.put((name, data))
 
         def run():
             try:
                 if body.generate:
                     result = engine.answer(body.question, body.collection, body.sources, on_event=emit, settings=cfg)
+                    if result["answer"] is None:
+                        result["draft"] = None
+                    else:
+                        events.put(("draft", {"draft": result["draft"], "cited": result["cited"]}))
                 else:
                     result = engine.context(body.question, body.collection, body.sources, on_event=emit,
                                             settings=cfg).as_dict()

@@ -645,7 +645,7 @@ function onDraft(data) {
   app.trace.draft = data.draft;
   $("trace").append(el("section", { class: "round gate", "aria-label": "Draft" }, el("h3", {}, "Draft answer"),
     el("p", { class: "answer" }, withCitations(data.draft, app.trace.evidence.length))));
-  announce("The generator wrote a draft. Checking that it is grounded.");
+  announce("The generator wrote the answer.");
 }
 
 function onGrounded(data) {
@@ -666,7 +666,6 @@ function outcomeBody(r, gate) {
     body.push(el("p", { class: "verdict" }, tag("fail", "✗ Abstained"), " ", el("strong", {}, `at the ${gate} gate`)),
       el("p", {}, GATE_HELP[gate] || ""));
     if (r.message) body.push(el("p", { class: "hint", lang: "pt-PT" }, `Service message: ${r.message}`));
-    if (r.draft) body.push(el("h3", {}, "Withheld draft"), el("p", { class: "answer hint", lang: "pt-PT" }, withCitations(r.draft, r.evidence.length)));
   } else if ("answer" in r) {
     body.push(el("p", { class: "verdict" }, tag("pass", "✓ Answered"), r.gates === "applied" ? " · every gate passed" : " · not every gate ran"),
       el("p", { class: "answer", lang: "pt-PT" }, withCitations(r.answer || "", r.evidence.length)));
