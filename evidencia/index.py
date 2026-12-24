@@ -122,7 +122,7 @@ def chunk(content: str | bytes, fmt: str) -> list[str]:
         with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
             f.write(content)
         try:
-            chunks: Iterable[str] = list(PDFParagraphSplitter().chunk(f.name))
+            chunks: Iterable[str] = list(PDFParagraphSplitter({"min_words": 0}).chunk(f.name))
         except Exception as e:
             raise ValueError(f"could not read the pdf: {type(e).__name__}") from e
         finally:
