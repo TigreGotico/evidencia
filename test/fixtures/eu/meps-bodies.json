@@ -1,0 +1,364 @@
+{
+ "data": [
+  {
+   "identifier": "6562",
+   "label": "AFET",
+   "prefLabel": {
+    "pt": "Comissão dos Assuntos Externos"
+   },
+   "altLabel": {
+    "pt": "Assuntos Externos"
+   }
+  },
+  {
+   "identifier": "6563",
+   "label": "DEVE",
+   "prefLabel": {
+    "pt": "Comissão do Desenvolvimento"
+   },
+   "altLabel": {
+    "pt": "Desenvolvimento"
+   }
+  },
+  {
+   "identifier": "6564",
+   "label": "INTA",
+   "prefLabel": {
+    "pt": "Comissão do Comércio Internacional"
+   },
+   "altLabel": {
+    "pt": "Comércio Internacional"
+   }
+  },
+  {
+   "identifier": "6567",
+   "label": "BUDG",
+   "prefLabel": {
+    "pt": "Comissão dos Orçamentos"
+   },
+   "altLabel": {
+    "pt": "Orçamentos"
+   }
+  },
+  {
+   "identifier": "6568",
+   "label": "CONT",
+   "prefLabel": {
+    "pt": "Comissão do Controlo Orçamental"
+   },
+   "altLabel": {
+    "pt": "Controlo Orçamental"
+   }
+  },
+  {
+   "identifier": "6570",
+   "label": "ECON",
+   "prefLabel": {
+    "pt": "Comissão dos Assuntos Económicos e Monetários"
+   },
+   "altLabel": {
+    "pt": "Assuntos Económicos e Monetários"
+   }
+  },
+  {
+   "identifier": "6572",
+   "label": "EMPL",
+   "prefLabel": {
+    "pt": "Comissão do Emprego e dos Assuntos Sociais"
+   },
+   "altLabel": {
+    "pt": "Emprego e Assuntos Sociais"
+   }
+  },
+  {
+   "identifier": "6576",
+   "label": "ITRE",
+   "prefLabel": {
+    "pt": "Comissão da Indústria, da Investigação e da Energia"
+   },
+   "altLabel": {
+    "pt": "Indústria, Investigação e Energia"
+   }
+  },
+  {
+   "identifier": "6579",
+   "label": "IMCO",
+   "prefLabel": {
+    "pt": "Comissão do Mercado Interno e da Proteção dos Consumidores"
+   },
+   "altLabel": {
+    "pt": "Mercado Interno e Proteção dos Consumidores"
+   }
+  },
+  {
+   "identifier": "6580",
+   "label": "TRAN",
+   "prefLabel": {
+    "pt": "Comissão dos Transportes e do Turismo"
+   },
+   "altLabel": {
+    "pt": "Transportes e Turismo"
+   }
+  },
+  {
+   "identifier": "6581",
+   "label": "REGI",
+   "prefLabel": {
+    "pt": "Comissão do Desenvolvimento Regional"
+   },
+   "altLabel": {
+    "pt": "Desenvolvimento Regional"
+   }
+  },
+  {
+   "identifier": "6582",
+   "label": "AGRI",
+   "prefLabel": {
+    "pt": "Comissão da Agricultura e do Desenvolvimento Rural"
+   },
+   "altLabel": {
+    "pt": "Agricultura e Desenvolvimento Rural"
+   }
+  },
+  {
+   "identifier": "6583",
+   "label": "PECH",
+   "prefLabel": {
+    "pt": "Comissão das Pescas"
+   },
+   "altLabel": {
+    "pt": "Pescas"
+   }
+  },
+  {
+   "identifier": "6584",
+   "label": "CULT",
+   "prefLabel": {
+    "pt": "Comissão da Cultura e da Educação"
+   },
+   "altLabel": {
+    "pt": "Cultura e Educação"
+   }
+  },
+  {
+   "identifier": "6586",
+   "label": "LIBE",
+   "prefLabel": {
+    "pt": "Comissão das Liberdades Cívicas, da Justiça e dos Assuntos Internos"
+   },
+   "altLabel": {
+    "pt": "Liberdades Cívicas, Justiça e Assuntos Internos"
+   }
+  },
+  {
+   "identifier": "6587",
+   "label": "AFCO",
+   "prefLabel": {
+    "pt": "Comissão dos Assuntos Constitucionais"
+   },
+   "altLabel": {
+    "pt": "Assuntos Constitucionais"
+   }
+  },
+  {
+   "identifier": "6588",
+   "label": "FEMM",
+   "prefLabel": {
+    "pt": "Comissão dos Direitos das Mulheres e da Igualdade dos Géneros"
+   },
+   "altLabel": {
+    "pt": "Direitos das Mulheres e Igualdade dos Géneros"
+   }
+  },
+  {
+   "identifier": "6591",
+   "label": "PETI",
+   "prefLabel": {
+    "pt": "Comissão das Petições"
+   },
+   "altLabel": {
+    "pt": "Petições"
+   }
+  },
+  {
+   "identifier": "6640",
+   "label": "AD",
+   "prefLabel": {
+    "pt": "Aliança Democrática"
+   },
+   "altLabel": {
+    "pt": "AD"
+   }
+  },
+  {
+   "identifier": "6641",
+   "label": "IL",
+   "prefLabel": {
+    "pt": "Iniciativa Liberal"
+   },
+   "altLabel": {
+    "pt": "IL"
+   }
+  },
+  {
+   "identifier": "6705",
+   "label": "PSD",
+   "prefLabel": {
+    "pt": "Partido Social Democrata"
+   },
+   "altLabel": {
+    "pt": "PSD"
+   }
+  },
+  {
+   "identifier": "6706",
+   "label": "PS",
+   "prefLabel": {
+    "pt": "Partido Socialista"
+   },
+   "altLabel": {
+    "pt": "PS"
+   }
+  },
+  {
+   "identifier": "6707",
+   "label": "BE",
+   "prefLabel": {
+    "pt": "Bloco de Esquerda"
+   },
+   "altLabel": {
+    "pt": "BE"
+   }
+  },
+  {
+   "identifier": "6817",
+   "label": "PCP",
+   "prefLabel": {
+    "pt": "Partido Comunista Português"
+   },
+   "altLabel": {
+    "pt": "PCP"
+   }
+  },
+  {
+   "identifier": "6879",
+   "label": "CDS-PP",
+   "prefLabel": {
+    "pt": "Partido do Centro Democrático Social-Partido Popular"
+   },
+   "altLabel": {
+    "pt": "CDS-PP"
+   }
+  },
+  {
+   "identifier": "6927",
+   "label": "Chega",
+   "prefLabel": {
+    "pt": "Chega"
+   },
+   "altLabel": {
+    "pt": "Chega"
+   }
+  },
+  {
+   "identifier": "7005",
+   "label": "DROI",
+   "prefLabel": {
+    "pt": "Subcomissão dos Direitos Humanos"
+   },
+   "altLabel": {
+    "pt": "Direitos Humanos"
+   }
+  },
+  {
+   "identifier": "7007",
+   "label": "FISC",
+   "prefLabel": {
+    "pt": "Subcomissão dos Assuntos Fiscais"
+   },
+   "altLabel": {
+    "pt": "Assuntos Fiscais"
+   }
+  },
+  {
+   "identifier": "7018",
+   "label": "PPE",
+   "prefLabel": {
+    "pt": "Grupo do Partido Popular Europeu (Democratas-Cristãos)"
+   },
+   "altLabel": {
+    "pt": "Grupo do Partido Popular Europeu (Democratas-Cristãos)"
+   }
+  },
+  {
+   "identifier": "7035",
+   "label": "Renew",
+   "prefLabel": {
+    "pt": "Grupo Renew Europe"
+   },
+   "altLabel": {
+    "pt": "Renew Europe"
+   }
+  },
+  {
+   "identifier": "7036",
+   "label": "The Left",
+   "prefLabel": {
+    "pt": "Grupo da Esquerda no Parlamento Europeu - GUE/NGL"
+   },
+   "altLabel": {
+    "pt": "A Esquerda - GUE/NGL"
+   }
+  },
+  {
+   "identifier": "7038",
+   "label": "S&D",
+   "prefLabel": {
+    "pt": "Grupo da Aliança Progressista dos Socialistas e Democratas no Parlamento Europeu"
+   },
+   "altLabel": {
+    "pt": "Grupo da Aliança Progressista dos Socialistas e Democratas no Parlamento Europeu"
+   }
+  },
+  {
+   "identifier": "7150",
+   "label": "PfE",
+   "prefLabel": {
+    "pt": "Grupo «Patriotas pela Europa»"
+   },
+   "altLabel": {
+    "pt": "Patriotas"
+   }
+  },
+  {
+   "identifier": "7911",
+   "label": "SEDE",
+   "prefLabel": {
+    "pt": "Comissão da Segurança e da Defesa"
+   },
+   "altLabel": {
+    "pt": "Segurança e Defesa"
+   }
+  },
+  {
+   "identifier": "7912",
+   "label": "SANT",
+   "prefLabel": {
+    "pt": "Comissão da Saúde Pública"
+   },
+   "altLabel": {
+    "pt": "Saúde Pública"
+   }
+  },
+  {
+   "identifier": "7913",
+   "label": "ENVI",
+   "prefLabel": {
+    "pt": "Comissão do Ambiente, do Clima e da Segurança Alimentar"
+   },
+   "altLabel": {
+    "pt": "Ambiente, Clima e Segurança Alimentar"
+   }
+  }
+ ]
+}

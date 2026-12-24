@@ -1,0 +1,79 @@
+{
+ "totalNumber": 678,
+ "pageSize": 4,
+ "pageNumber": 0,
+ "docuLanguageListResources": [
+  {
+   "ky": 711173,
+   "languageCode": "PT",
+   "docuky": 213854,
+   "eventDate": "2026-12-17",
+   "title": "Notícias diárias 17/12/2026",
+   "leadText": null,
+   "docutype": {
+    "ky": 3,
+    "code": "MEX",
+    "description": "Notícias diárias",
+    "order": 5
+   },
+   "mainPicture": null,
+   "refCode": "MEX/26/2873",
+   "estimatedTimeReading": 23,
+   "isETranslated": true
+  },
+  {
+   "ky": 711070,
+   "languageCode": "PT",
+   "docuky": 213847,
+   "eventDate": "2026-12-17",
+   "title": "O Eurobarómetro mostra que os europeus dependem da UE para a estabilidade e as soluções, ao passo que subsistem preocupações quanto ao custo de vida",
+   "leadText": "De acordo com o último inquérito Eurobarómetro Standard, a esmagadora maioria dos europeus vê a UE como um lugar de estabilidade num mundo conturbado. Ao mesmo tempo, mais de sete em cada dez consideram que o seu país beneficiou da adesão à UE. O aumento dos preços, a inflação e o custo de vida tornaram-se a principal preocupação dos europeus a nível pessoal, nacional e da UE. A invasão da Ucrânia pela Rússia continua a ser a segunda maior preocupação a nível da UE. Embora com ligeiras diminuições, o apoio ao ato da UE",
+   "docutype": {
+    "ky": 1,
+    "code": "IP",
+    "description": "Comunicado de imprensa",
+    "order": 1
+   },
+   "mainPicture": null,
+   "refCode": "IP/26/2866",
+   "estimatedTimeReading": 4,
+   "isETranslated": true
+  },
+  {
+   "ky": 711014,
+   "languageCode": "PT",
+   "docuky": 213843,
+   "eventDate": "2026-12-17",
+   "title": "Fundo de Modernização desembolsa 2,7 mil milhões de EUR a 10 Estados-Membros da UE para investimentos em energias limpas",
+   "leadText": "A Comissão Europeia e o Banco Europeu de Investimento anunciaram hoje o desembolso de 2,72 mil milhões de EUR em receitas do Sistema de Comércio de Licenças de Emissão da UE (CELE) através do Fundo de Modernização.",
+   "docutype": {
+    "ky": 2242,
+    "code": "JP",
+    "description": "Comunicado de imprensa conjunto",
+    "order": 2
+   },
+   "mainPicture": null,
+   "refCode": "JP/26/2862",
+   "estimatedTimeReading": 3,
+   "isETranslated": true
+  },
+  {
+   "ky": 710954,
+   "languageCode": "PT",
+   "docuky": 213834,
+   "eventDate": "2026-12-16",
+   "title": "Notícias diárias 16/12/2026",
+   "leadText": null,
+   "docutype": {
+    "ky": 3,
+    "code": "MEX",
+    "description": "Notícias diárias",
+    "order": 5
+   },
+   "mainPicture": null,
+   "refCode": "MEX/26/2853",
+   "estimatedTimeReading": 18,
+   "isETranslated": true
+  }
+ ]
+}

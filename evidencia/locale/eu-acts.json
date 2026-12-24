@@ -1,0 +1,24 @@
+{
+"acts": [
+{"celex": "32016R0679", "name": "RGPD", "aliases": ["rgpd", "gdpr", "regulamento geral de protecao de dados", "regulamento geral sobre a protecao de dados", "regulamento da protecao de dados europeu", "regulamento europeu de protecao de dados", "lei europeia de protecao de dados"]},
+{"celex": "32022R2065", "name": "Regulamento dos Serviços Digitais (DSA)", "aliases": ["dsa", "regulamento dos servicos digitais", "digital services act", "lei dos servicos digitais"]},
+{"celex": "32022R1925", "name": "Regulamento dos Mercados Digitais (DMA)", "aliases": ["dma", "regulamento dos mercados digitais", "digital markets act", "lei dos mercados digitais"]},
+{"celex": "32024R1689", "name": "Regulamento da Inteligência Artificial", "aliases": ["ai act", "regulamento da inteligencia artificial", "regulamento de inteligencia artificial", "lei da inteligencia artificial", "lei europeia sobre inteligencia artificial", "lei europeia da inteligencia artificial", "regulamento europeu da inteligencia artificial", "regulamento ia"]},
+{"celex": "32011L0083", "name": "Diretiva dos Direitos dos Consumidores", "aliases": ["diretiva dos direitos dos consumidores", "directiva dos direitos dos consumidores"]},
+{"celex": "32022R0612", "name": "Regulamento Roaming", "aliases": ["regulamento roaming", "regulamento do roaming", "regulamento da itinerancia"]},
+{"celex": "32004R0261", "name": "Regulamento dos passageiros aéreos", "aliases": ["regulamento dos passageiros aereos", "regulamento dos direitos dos passageiros aereos", "ce 261", "eu261"]},
+{"celex": "32019L0771", "name": "Diretiva da venda de bens", "aliases": ["diretiva da venda de bens", "diretiva das garantias"]},
+{"celex": "31993L0013", "name": "Diretiva das cláusulas abusivas", "aliases": ["diretiva das clausulas abusivas", "diretiva das clausulas contratuais abusivas"]},
+{"celex": "32019L1023", "name": "Diretiva sobre reestruturação e insolvência", "aliases": ["diretiva da insolvencia", "diretiva sobre reestruturacao"]},
+{"celex": "32022L2555", "name": "Diretiva NIS2", "aliases": ["nis2", "nis 2", "diretiva de ciberseguranca"]},
+{"celex": "32019L1158", "name": "Diretiva da conciliação entre a vida profissional e familiar", "aliases": ["diretiva da conciliacao"]},
+{"celex": "32003L0088", "name": "Diretiva do tempo de trabalho", "aliases": ["diretiva do tempo de trabalho", "diretiva europeia do tempo de trabalho", "diretiva europeia sobre o tempo de trabalho"]},
+{"celex": "32023R1114", "name": "Regulamento MiCA", "aliases": ["regulamento mica", "regulamento dos criptoativos"]},
+{"celex": "32024R2847", "name": "Regulamento de Ciber-Resiliência", "aliases": ["cyber resilience act", "regulamento de ciber-resiliencia"]}
+],
+"treaties": [
+{"celex": "12016E", "name": "Tratado sobre o Funcionamento da União Europeia", "aliases": ["tfue", "tratado sobre o funcionamento da uniao europeia", "tratado sobre o funcionamento da ue"]},
+{"celex": "12016M", "name": "Tratado da União Europeia", "aliases": ["tratado da uniao europeia"]},
+{"celex": "12016P", "name": "Carta dos Direitos Fundamentais da União Europeia", "aliases": ["carta dos direitos fundamentais"]}
+]
+}

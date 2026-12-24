@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
-from datetime import timezone
+from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
 from evidencia.sources.base import LISBON, Document, RemoteSource
@@ -20,6 +20,12 @@ class Rss(RemoteSource):
     def fetch(self, question: str) -> list[Document]:
         return self.items
 
+    def published(self, item: ET.Element) -> datetime | None:
+        try:
+            return parsedate_to_datetime((item.findtext("pubDate") or "").strip())
+        except (TypeError, ValueError):
+            return None
+
     @refreshed
     def items(self) -> list[Document]:
         root = ET.fromstring(self.get(self.feed))
@@ -32,11 +38,7 @@ class Rss(RemoteSource):
             head = f"Notícia da {self.publisher}"
             if section := " ".join((item.findtext("category") or "").split()):
                 head += f", secção {section}"
-            try:
-                stamp = parsedate_to_datetime((item.findtext("pubDate") or "").strip())
-            except (TypeError, ValueError):
-                stamp = None
-            if stamp:
+            if stamp := self.published(item):
                 # RFC 2822 "-0000" is a time in UTC with no known zone, and Python leaves it naive
                 stamp = stamp if stamp.tzinfo else stamp.replace(tzinfo=timezone.utc)
                 head += f", de {stamp.astimezone(LISBON).strftime('%Y-%m-%d %H:%M')}"

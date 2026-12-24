@@ -12,7 +12,13 @@ from evidencia.sources.catalogues import (AguedaDados, CascaisDados, Ckan, Dados
 from evidencia.sources.dgeg import Dgeg
 from evidencia.sources.dicionario_aberto import DicionarioAberto
 from evidencia.sources.dns_pt import DnsPt
+from evidencia.sources.ema import Ema
 from evidencia.sources.errors import SourceFault, SourceUnavailable
+from evidencia.sources.eu_alerts import Rasff, SafetyGate
+from evidencia.sources.eu_funds import Kohesio, Ted
+from evidencia.sources.eu_news import ComissaoEuropeia, ConselhoUe, ParlamentoNoticias
+from evidencia.sources.eurlex import Curia, EurLex
+from evidencia.sources.europarl import Europarl
 from evidencia.sources.geoapi_pt import GeoApiPt
 from evidencia.sources.gleif import Gleif
 from evidencia.sources.gov_pt import GovPt
@@ -24,12 +30,15 @@ from evidencia.sources.rss import Rss, RtpNoticias
 from evidencia.sources.text import tails
 from evidencia.sources.vies import Vies
 from evidencia.sources.wikidata import Wikidata
+from evidencia.sources.your_europe import YourEurope
 
 
 CATALOG: dict[str, type[RemoteSource]] = {cls.name: cls for cls in
                                           (Wikipedia, Wikisource, Wiktionary, Wikidata, DicionarioAberto, ArquivoPt,
                                            GovPt, GeoApiPt, Ipma, DadosGov, Vies, Gleif, DnsPt, Dgeg, CarrisMetropolitana, RtpNoticias,
-                                           CascaisDados, AguedaDados, PortoDados, SnsTransparencia, Iefp)}
+                                           CascaisDados, AguedaDados, PortoDados, SnsTransparencia, Iefp,
+                                           EurLex, Curia, Europarl, ParlamentoNoticias, ConselhoUe, ComissaoEuropeia,
+                                           YourEurope, SafetyGate, Rasff, Kohesio, Ted, Ema)}
 
 
 def build_sources(names: list[str], user_agent: str, stopwords: frozenset[str], lang: str, timeout: float,

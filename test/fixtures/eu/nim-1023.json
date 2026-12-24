@@ -1,0 +1,64 @@
+{
+ "head": {
+  "link": [],
+  "vars": [
+   "m",
+   "date",
+   "title"
+  ]
+ },
+ "results": {
+  "distinct": false,
+  "ordered": true,
+  "bindings": [
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/49b6a940-8dd6-41b2-a2ee-5618e3c97bfe"
+    },
+    "date": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2024-11-25"
+    },
+    "title": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Decreto-Lei n.º 87/2024, de 7 de novembro, Diário da República n.º 216/2024, Série I de 2024-11-07, Regula a citação e notificação por via eletrónica das pessoas singulares e das pessoas coletivas, determinando que a citação e notificação das pessoas coletivas é, em regra, efetuada por via eletrónica"
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/55055a1b-154a-4f13-aabd-72609d08c413"
+    },
+    "date": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2024-11-25"
+    },
+    "title": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Decreto-Lei n.º 91/2024, de 22 de novembro, Diário da República n.º 227/2024, Série I de 2024-11-22, Regulamenta as citações e notificações eletrónicas a cidadãos e empresas, no âmbito de processos judiciais."
+    }
+   },
+   {
+    "m": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/6dd70b02-632b-4e32-84ab-5395d7c3d7d0"
+    },
+    "date": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2024-09-24"
+    },
+    "title": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Decreto-Lei n.º 27/2024, de 3 de abril, Diário da República n.º 66/2024, Série I de 2024-04-03, Altera as atribuições da Comissão para o Acompanhamento dos Auxiliares da Justiça"
+    }
+   }
+  ]
+ }
+}
