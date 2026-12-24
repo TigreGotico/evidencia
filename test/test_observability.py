@@ -234,7 +234,7 @@ def test_decision_errors_are_counted_by_gate_and_kind():
 
 def test_source_fetches_errors_and_pauses_are_counted(monkeypatch):
     now = [1000.0]
-    monkeypatch.setattr("evidencia.sources.time.monotonic", lambda: now[0])
+    monkeypatch.setattr("evidencia.sources.base.time.monotonic", lambda: now[0])
 
     class Http:
         def get(self, url, params=None, timeout=None, stream=False):
@@ -345,7 +345,7 @@ def test_the_request_line_quotes_control_characters_of_the_path(records):
 
 def test_concurrent_failures_count_one_pause(monkeypatch):
     now = [1000.0]
-    monkeypatch.setattr("evidencia.sources.time.monotonic", lambda: now[0])
+    monkeypatch.setattr("evidencia.sources.base.time.monotonic", lambda: now[0])
 
     class Http:
         def get(self, url, params=None, timeout=None, stream=False):
@@ -354,7 +354,7 @@ def test_concurrent_failures_count_one_pause(monkeypatch):
     source = Wikipedia(Http(), STOPWORDS)
     before = sample("evidencia_source_pauses_total", source="pt.wikipedia")
     for _ in range(6):     # as fetches that started before the pause and fail after it
-        source._failed(requests.ConnectionError("no route"), 0.1)
+        source._breaker.failed(requests.ConnectionError("no route"), 0.1)
     assert sample("evidencia_source_pauses_total", source="pt.wikipedia") - before == 1
 
 

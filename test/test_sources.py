@@ -1,12 +1,15 @@
+import copy
 import json
 import time
 
 import pytest
 import requests
+from prometheus_client import REGISTRY
 
 from evidencia.gates import load_locale
-from evidencia.sources import (CATALOG, MAX_REMOTE_BYTES, ArquivoPt, DicionarioAberto, SourceUnavailable,
+from evidencia.sources import (CATALOG, ArquivoPt, DicionarioAberto, SourceUnavailable,
                                Wikidata, Wikipedia, Wiktionary, build_sources)
+from evidencia.sources.http import MAX_REMOTE_BYTES
 
 STOPWORDS = frozenset(load_locale("pt-PT")["stopwords"])
 
@@ -338,7 +341,7 @@ def test_a_failed_fetch_is_shared_by_the_requests_that_waited_for_it():
 
 def test_three_failures_in_a_row_stop_requests_for_a_minute(monkeypatch):
     now = [1000.0]
-    monkeypatch.setattr("evidencia.sources.time.monotonic", lambda: now[0])
+    monkeypatch.setattr("evidencia.sources.base.time.monotonic", lambda: now[0])
     state = {"down": True}
     http = FakeHttp(lambda url, params: requests.ConnectionError("no route") if state["down"] else wiki_route(url, params))
     source = Wikipedia(http, STOPWORDS)
@@ -357,7 +360,7 @@ def test_three_failures_in_a_row_stop_requests_for_a_minute(monkeypatch):
 
 def test_one_failure_after_the_pause_stops_requests_again(monkeypatch):
     now = [1000.0]
-    monkeypatch.setattr("evidencia.sources.time.monotonic", lambda: now[0])
+    monkeypatch.setattr("evidencia.sources.base.time.monotonic", lambda: now[0])
     http = FakeHttp(lambda url, params: requests.ConnectionError("no route"))
     source = Wikipedia(http, STOPWORDS)
     for question in ("Lisboa", "Porto", "Faro"):
@@ -410,7 +413,7 @@ def test_a_fetch_that_ends_during_the_trial_request_does_not_let_a_second_one_ou
     import threading
     from concurrent.futures import ThreadPoolExecutor
     now = [1000.0]
-    monkeypatch.setattr("evidencia.sources.time.monotonic", lambda: now[0])
+    monkeypatch.setattr("evidencia.sources.base.time.monotonic", lambda: now[0])
     slow, trial = threading.Event(), threading.Event()
     sent = []
 
@@ -482,7 +485,7 @@ def test_after_the_pause_one_request_tries_the_source_and_the_others_wait_for_it
     import threading
     from concurrent.futures import ThreadPoolExecutor
     now = [1000.0]
-    monkeypatch.setattr("evidencia.sources.time.monotonic", lambda: now[0])
+    monkeypatch.setattr("evidencia.sources.base.time.monotonic", lambda: now[0])
     state = {"down": True}
     release = threading.Event()
 
@@ -558,7 +561,7 @@ def test_wiktionary_looks_up_a_word_that_starts_the_question_in_lower_case():
 
 def test_a_fetch_that_succeeds_ends_the_pause(monkeypatch):
     now = [1000.0]
-    monkeypatch.setattr("evidencia.sources.time.monotonic", lambda: now[0])
+    monkeypatch.setattr("evidencia.sources.base.time.monotonic", lambda: now[0])
     state = {"down": True}
     source = Wikipedia(FakeHttp(lambda url, params: requests.ConnectionError("no route") if state["down"]
                                 else wiki_route(url, params)), STOPWORDS)
@@ -568,6 +571,57 @@ def test_a_fetch_that_succeeds_ends_the_pause(monkeypatch):
     now[0] += 61
     state["down"] = False
     source.search("Lisboa", 2)
-    source._paused_until = now[0] + 30      # as a failure that ended after the trial, in one race order
+    source._breaker.paused_until = now[0] + 30      # as a failure that ended after the trial, in one race order
     source.search("Porto", 2)
     assert source.health()["paused_for_s"] == 0
+
+
+def test_a_source_named_after_its_base_is_set_up_reports_that_name():
+    class Mirror(Wikipedia):
+        def __init__(self, *args):
+            super().__init__(*args)
+            self.name = "wiki.mirror"
+    source = Mirror(FakeHttp(lambda url, params: requests.ConnectionError("no route")), STOPWORDS)
+    before = REGISTRY.get_sample_value("evidencia_source_errors_total", {"source": "wiki.mirror"}) or 0
+    for question in ("Lisboa", "Porto", "Faro"):
+        with pytest.raises(SourceUnavailable):
+            source.search(question, 2)
+    with pytest.raises(SourceUnavailable, match="^wiki.mirror: failed 3 times in a row"):
+        source.search("Braga", 2)
+    assert source.health()["last_error"] == "wiki.mirror: ConnectionError"
+    assert REGISTRY.get_sample_value("evidencia_source_errors_total", {"source": "wiki.mirror"}) - before == 3
+
+
+def test_a_copy_of_a_source_reads_through_its_own_session():
+    source = Wikipedia(FakeHttp(lambda url, params: b"original"), STOPWORDS)
+    other = copy.copy(source)
+    other.http = FakeHttp(lambda url, params: b"replaced")
+    assert other.get("https://pt.wikipedia.org/w/api.php") == b"replaced"
+
+
+def test_a_failed_trial_leaves_room_for_the_next_trial(monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr("evidencia.sources.base.time.monotonic", lambda: now[0])
+    state = {"down": True}
+    source = Wikipedia(FakeHttp(lambda url, params: requests.ConnectionError("no route") if state["down"]
+                                else wiki_route(url, params)), STOPWORDS)
+    for question in ("Lisboa", "Porto", "Faro"):
+        with pytest.raises(SourceUnavailable):
+            source.search(question, 2)
+    now[0] += 61
+    with pytest.raises(SourceUnavailable, match="ConnectionError"):
+        source.search("Lisboa", 2)
+    now[0] += 61
+    state["down"] = False
+    assert source.search("Lisboa", 2)
+    assert source.health()["consecutive_failures"] == 0
+
+
+def test_the_question_used_longest_ago_leaves_a_full_cache(monkeypatch):
+    monkeypatch.setattr("evidencia.sources.cache.CACHE_SIZE", 2)
+    source = Wikipedia(FakeHttp(wiki_route), STOPWORDS)
+    fetched = []
+    source.fetch = lambda question: fetched.append(question) or []
+    for question in ("Lisboa", "Porto", "Lisboa", "Faro", "Lisboa"):
+        source.search(question, 2)
+    assert fetched == ["Lisboa", "Porto", "Faro"]

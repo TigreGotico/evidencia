@@ -1,4 +1,4 @@
-<!-- agent-hint: Front page of the evidencia docs. Keep the page list in the same order as the footers of the other pages. Every fact in these docs must match the code in evidencia/ — config defaults in evidencia/config.py, routes in evidencia/api.py, gate logic in evidencia/pipeline.py, sources in evidencia/sources.py, chat presets in evidencia/generators.py, MCP tools in evidencia/mcp_server.py. -->
+<!-- agent-hint: Front page of the evidencia docs. Keep the page list in the same order as the footers of the other pages. Every fact in these docs must match the code in evidencia/ — config defaults in evidencia/config.py, routes in evidencia/api.py, gate logic in evidencia/pipeline.py, sources in evidencia/sources/, chat presets in evidencia/generators.py, MCP tools in evidencia/mcp_server.py. -->
 
 # evidencia
 
